@@ -46,7 +46,7 @@ def initialSettings():
 
   # copy example file to data dir
   if firstTime:
-    src = common.appDir / RESOURCE_DIR / EXAMPLE_FILE
+    src = common.appDir / EXAMPLE_DIR / EXAMPLE_FILE
     dest = common.dataDir / EXAMPLE_FILE
 
     print(common.appDir)
