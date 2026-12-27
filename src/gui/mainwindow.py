@@ -1,0 +1,671 @@
+# -*- coding: utf-8 -*-
+"""
+ HikeCraft
+ author: georand
+ date: 2025
+"""
+from pathlib import Path
+
+from PySide6.QtWidgets import (QApplication, QMainWindow, QMenuBar, QMenu,
+                               QStatusBar, QFileDialog,
+                               QWidget,     QSplitter,
+                               QVBoxLayout, QLabel,
+                               )
+from PySide6.QtGui import (QAction, QKeySequence, QIcon, QCursor,
+                           QPainter, QPen,
+                           )
+from PySide6.QtCore import (Qt, Slot, Signal, QCoreApplication,
+                            QTimer, QDir, QSize, QPoint, QRect,
+                            )
+
+from PySide6.QtWebEngineWidgets import QWebEngineView
+
+from utils import common
+from settings import *
+from gui.dialogs import *
+from gui.mapview import MapView
+from gui.profileview import ProfileView
+from gui.treeview import TreeView
+from geo.maptiles import MapTiles
+from geo.demtiles import DemTiles
+from geo.tracks import Tracks
+from export.booklet import BookletDialog
+
+class MainWindow(QMainWindow):
+  finalizeInitialization = Signal()
+  itemSelect = Signal(object)
+  markerMoved = Signal(object)
+  markerChanged = Signal(object)
+  markerInsert = Signal(object)
+  markerRemove = Signal(object)
+  trackCreate = Signal(object)
+  trackSave = Signal(object)
+  trackDelete = Signal(object)
+  trackExtend = Signal(object, object)
+  trackRename = Signal(object, object)
+  trackSelected = Signal(object)
+  trackExportToPDF = Signal(object)
+  trackReorder = Signal(object)
+  trackInvert = Signal(object)
+  trackSplit= Signal(object)
+  trackJoin= Signal(object, object)
+
+  def __init__(self, filePath, parent=None):
+    super().__init__(parent)
+    self.initialFile = filePath
+
+    self.tracks = Tracks()
+    self.currentMarker = None
+    self.openedFile = None
+    self.previousDir = None
+    self.changeMade = False
+    self.finalizeInitialization.connect(self.onFinalizeInitialization)
+
+    self.mapTiles = MapTiles()
+    self.demTiles = DemTiles()
+    self.demTiles.tileReceived.connect(self.onNewDemTile)
+
+  ########################################################################
+  #                              Actions
+  ########################################################################
+
+  def resizeEvent(self, event):
+    super().resizeEvent(event)
+
+    # Resize the splitter to maximize the map space
+    size = 0
+    for w in self.hSplitter.widget(0).findChildren(QWidget):
+      size = max(size, w.minimumSizeHint().width())
+    size = self.treeView.getBestWidgetWidth()
+    self.hSplitter.setSizes([size, self.hSplitter.size().width() - size])
+    size = 0
+    for w in self.vSplitter.widget(1).findChildren(QWidget):
+      size = max(size, w.minimumSizeHint().height())
+    self.vSplitter.setSizes([self.vSplitter.size().height() - size, size])
+#    self.profileView.update()
+
+  @Slot()
+  def onActionUpdate(self):
+    self.update()
+
+  @Slot(object)
+  def OnUpdateStatusBarLatLonZoom(self, zoom, latLon):
+    self.statusBarLat.setText(f'{latLon[0]:.5f}')
+    self.statusBarLon.setText(f'{latLon[1]:.5f}')
+    self.statusZoom.setText(f'(x{zoom})')
+
+  @Slot()
+  def onActionNew(self):
+    for key in self.tracks.getTrackIds()[:]:
+      self.onTrackDelete(key, False)
+      self.openedFile = None
+
+  @Slot()
+  def onActionOpen(self):
+    path = self.previousDir if self.previousDir else Path('.')
+    rsl = QFileDialog.getOpenFileName(self, "Open track file",
+                                      str(path.resolve()),
+                                      "GPX Files (*.gpx)")
+    if rsl[0]:
+      self.loadFile(rsl[0])
+
+  @Slot()
+  def onActionSave(self):
+      self.saveTracks(self.openedFile)
+
+  @Slot()
+  def onActionSaveAs(self):
+    self.saveTracks()
+
+  @Slot()
+  def onActionExportPDF(self):
+    self.exportTracksToPDF()
+
+  @Slot()
+  def onActionQuit(self):
+    self.close()
+
+  @Slot()
+  def onActionCopyPosition(self):
+    latLon = self.getCenterLatLon()
+    QApplication.clipboard().setText(f"{latLon[0]:.6f}, {latLon[1]:.6f}")
+
+  @Slot()
+  def onActionSettings(self):
+    self.editSettings()
+
+  @Slot()
+  def onActionGoto(self):
+    dlg = GotoDialog(parent=self)
+    if dlg.exec():
+      lat, lon= dlg.getLalon()
+      if lat and lon:
+        self.mapView.scene().goto([lat,lon])
+
+  @Slot()
+  def onActionZoomIn(self):
+    self.mapView.changeZoom(1, useMousePos=False)
+
+  @Slot()
+  def onActionZoomOut(self):
+    self.mapView.changeZoom(-1, useMousePos=False)
+
+  @Slot()
+  def onActionShowProfileView(self, checked):
+    if checked:
+      self.profileView.show()
+    else:
+      self.profileView.hide()
+
+  @Slot()
+  def onActionShowTreeView(self, checked):
+    if checked:
+      self.treeView.show()
+    else:
+      self.treeView.hide()
+
+  @Slot()
+  def onHelp(self):
+    file  = common.appDir / RESOURCE_DIR / HELP_FILE
+    print (file, file.as_uri())
+    self.webView.load(file.as_uri())
+    self.webView.setWindowTitle("Help")
+    screen = QApplication.primaryScreen()
+    rect = screen.availableGeometry()
+    self.webView.resize(rect.width()/2, rect.height())
+    self.webView.show()
+
+  @Slot()
+  def onAbout(self):
+    dlg = MessageBoxWithOk(TEXT_ABOUT, parent=self)
+    dlg.exec()
+
+  @Slot()
+  def closeEvent(self, event):
+    # ask to save
+    if self.changeMade and self.getConfigValue('askSaveOnExit'):
+      dlg = SaveOnQuit(TEXT_UNSAVE, ["cancel", "Don\'t Save", "Save"],
+                       default=2, parent=self)
+      rsl = dlg.exec()
+      if rsl == QDialog.Accepted:
+        if dlg.selectedButton == 2: #Save
+          self.saveTracks(self.openedFile)
+      else:
+        event.ignore()
+        return
+
+    # save some config values
+    common.config.setValue('geometry',
+      [ self.geometry().x(), self.geometry().y(),
+        self.geometry().width(), self.geometry().height() ])
+    common.config.setValue('mapSize',[self.mapView.width(),
+                                    self.mapView.height()])
+    if self.getConfigValue('memorizePosition'):
+      common.config.setValue('zoom', self.mapView.mapScene.zoom)
+      center = self.getCenterLatLon()
+      common.config.setValue('center', [round(center[0], 5),
+                                      round(center[1], 5)])
+    common.config.saveConfig()
+
+    # stop downloads
+    self.mapTiles.stopDownloads(waitForFinish=True)
+    self.demTiles.stopDownloads(waitForFinish=True)
+
+  def keyPressEvent(self, event):
+    key = event.key()
+    if key == Qt.Key_Escape:
+      pass
+    if key == Qt.Key_F5: # redraw  the map scene
+      self.mapView.scene().update()
+      self.mapView.resetCachedContent()
+      self.mapView.viewport().update()
+    elif event.key() == Qt.Key_Tab and event.modifiers() == Qt.ControlModifier:
+      self.selectNextTrack()
+    else:
+      super().keyPressEvent(event)
+    # self.mapView.setFocus()
+    # self.update()
+
+  @Slot()
+  def onFinalizeInitialization(self):
+    # load the file passed through argument
+    if self.initialFile:
+      path = Path(self.initialFile)
+      if  path.exists():
+        self.loadFile(path)
+        self.initialFile = None
+
+    # set the DEM credentials
+    if not self.getConfigValue('demAuth'):
+      self.editSettings('Elevation')
+
+    self.update()
+    for child in self.findChildren(QWidget):
+        child.update()
+
+  @Slot()
+  def onNewDemTile(self, tileID, errorStatus):
+    if errorStatus is None:
+      self.tracks.updateElevationWithNewDemTile(tileID)
+      if self.currentMarker:
+        self.profileView.updateProfile(self.currentMarker)
+    else:
+      self.demTiles.downloadTile(tileID)
+
+  @Slot()
+  def onSelectItem(self, item):
+    marker = self.tracks.getNearbyMarker(item)
+    if marker :
+      if self.currentMarker and marker.trackID != self.currentMarker.trackID:
+        self.tracks.selectTrack(self.currentMarker.trackID, False)
+      if ( not self.currentMarker
+           or marker.trackID != self.currentMarker.trackID ):
+        self.tracks.selectTrack(marker.trackID, True)
+      self.treeView.selectItem(marker.trackID, False)
+      self.profileView.updateProfile(marker)
+      self.mapView.displayTrackMarker(marker)
+      if self.currentMarker:
+        self.currentMarker.select(False)
+        self.currentMarker.setZValue(10)
+      marker.select(True)
+      marker.setZValue(20)
+      self.currentMarker = marker
+    elif not marker:
+      if self.currentMarker:
+        if self.currentMarker.trackID in self.tracks.getTrackIds():
+          self.tracks.selectTrack(self.currentMarker.trackID, False)
+        self.currentMarker.setZValue(10)
+        self.treeView.unselectItems()
+        self.profileView.updateProfile(None)
+      self.currentMarker = None
+
+  @Slot()
+  def onMarkerMoved(self, marker):
+    self.tracks.updateLines(marker)
+
+  @Slot()
+  def onMarkerChanged(self, marker):
+    self.changeMade = True
+    self.tracks.updateGeoData(marker)
+    self.profileView.updateProfile(marker)
+
+  @Slot()
+  def onMarkerRemove(self, marker):
+    self.changeMade = True
+    trackID = marker.trackID
+    selectMarker = self.tracks.removeMarker(marker)
+    if ( not self.currentMarker
+         or self.currentMarker.trackID != trackID ):
+      return
+    if selectMarker:
+      if self.tracks.getNbTrackPoints(trackID) == 1:
+        # if track is now a point, move it to the point group in tree view
+        self.treeView.changeParent(trackID)
+      self.profileView.updateProfile(selectMarker)
+      self.onSelectItem(selectMarker)
+    else:
+      self.treeView.removeItem(trackID)
+      self.onSelectItem(None)
+
+  @Slot()
+  def onMarkerInsert(self, item):
+    self.changeMade = True
+    if not self.tracks.isPoint(item.trackID):
+      selectMarker = self.tracks.insertMarker(item)
+      self.onSelectItem(selectMarker)
+
+  @Slot()
+  def onTrackCreate(self, marker):
+    self.changeMade = True
+    trackID = self.tracks.createTrack(marker)
+    trackName = self.tracks.getName(trackID)
+    self.treeView.appendItem(trackID)
+
+  @Slot()
+  def onTrackExtend(self, marker, newPos):
+    self.changeMade = True
+    wasPoint = self.tracks.isPoint(marker.trackID)
+    selectMarker = self.tracks.extendTrack(marker, newPos)
+    if wasPoint:
+      self.treeView.changeParent(marker.trackID)
+    else:
+      self.onSelectItem(selectMarker)
+
+  @Slot()
+  def onTrackSave(self, trackID):
+    self.saveTracks(None, trackID)
+
+  @Slot()
+  def onTrackExportToPDF(self, trackID):
+    self.exportTracksToPDF(None, trackID)
+
+  @Slot()
+  def onTrackDelete(self, trackID, confirm=True):
+    dlg = MessageBox(TEXT_DELETE_TRACK, parent=self)
+    if not confirm or dlg.exec():
+      self.changeMade = True
+      self.onSelectItem(None)
+      if isinstance(trackID, list):
+        trackList = trackID
+      else:
+        trackList = [trackID]
+      for tID in trackList:
+        self.treeView.removeItem(tID)
+        self.tracks.deleteTrack(tID)
+
+  @Slot()
+  def onTrackRename(self, trackID, name):
+    self.changeMade = True
+    self.tracks.renameTrack(trackID, name)
+
+  @Slot()
+  def onTrackSelected(self, trackID):
+    if self.currentMarker and self.currentMarker.trackID == trackID:
+      return
+    if trackID:
+      marker = self.tracks.getMarkers(trackID)[-1]
+      self.onSelectItem(marker)
+    else:
+      self.onSelectItem(None)
+
+  @Slot()
+  def onTrackReorder(self, trackIDList):
+    self.tracks.reorderTracks(trackIDList)
+
+  @Slot()
+  def onTrackInvert(self, trackID):
+    self.changeMade = True
+    marker = self.tracks.invert(trackID)
+    if marker:
+      self.currentMarker = None
+      self.onSelectItem(marker)
+
+  @Slot()
+  def onTrackSplit(self, item):
+    self.changeMade = True
+    marker = self.tracks.getNearbyMarker(item)
+    marker1, marker2 = self.tracks.splitTrack(marker)
+    for m in [marker1, marker2]:
+      if self.tracks.isPoint(m.trackID):
+        self.treeView.changeParent(m.trackID)
+    self.treeView.appendItem(marker2.trackID)
+    self.tracks.reorderTracks(self.treeView.getItemValueList())
+    self.onSelectItem(marker2)
+
+  @Slot()
+  def onTrackJoin(self, marker1, marker2):
+    dlg = MessageBox(TEXT_JOIN_TRACK, parent=self)
+    if dlg.exec():
+      self.changeMade = True
+      wasPoint = self.tracks.getNbTrackPoints(marker1.trackID) == 1
+      selectMarker = self.tracks.joinTracks(marker1, marker2)
+      self.treeView.removeItem(marker2.trackID)
+      if wasPoint:
+        self.treeView.fromPointToTrack(marker1.trackID)
+      self.tracks.reorderTracks(self.treeView.getItemValueList())
+      self.onSelectItem(selectMarker)
+
+  ########################################################################
+  #                            GUI SETUP
+  ########################################################################
+
+  def initialize(self):
+
+    self.setWindowTitle("HikeCraft")
+
+    # position and resize the window app as the last time
+    g = self.getConfigValue('geometry')
+    r = QRect(int(g[0]), int(g[1]), int(g[2]), int(g[3]))
+    self.setGeometry(r)
+
+    self.profileView = ProfileView(parent = self)
+    self.treeView = TreeView(parent = self)
+    self.mapView = MapView(parent = self)
+    self.webView = QWebEngineView()
+
+    self.hSplitter = QSplitter(Qt.Horizontal)
+    self.hSplitter.addWidget(self.treeView)
+    self.hSplitter.addWidget(self.mapView)
+
+    # create the central Widget
+    self.vSplitter = QSplitter(Qt.Vertical)
+    self.vSplitter.addWidget(self.hSplitter)
+    self.vSplitter.addWidget(self.profileView)
+    self.setCentralWidget(self.vSplitter)
+
+    # resize the widgets
+    mapSize = self.getConfigValue('mapSize')
+    self.hSplitter.setSizes([self.hSplitter.size().width() - mapSize[0],
+                             mapSize[0]])
+    self.vSplitter.setSizes([mapSize[1],
+                             self.vSplitter.size().height() - mapSize[1]])
+
+    # status bar
+    self.mapView.updateStatusBarLatLonZoom.connect(
+      self.OnUpdateStatusBarLatLonZoom)
+    statusbar = QStatusBar(self)
+    self.statusBar().setLayoutDirection(Qt.LeftToRight)
+    self.statusBarLat = QLabel()
+    self.statusBar().addPermanentWidget(self.statusBarLat, 0)
+    self.statusBarLon = QLabel()
+    self.statusBar().addPermanentWidget(self.statusBarLon, 0)
+    self.statusZoom = QLabel()
+    self.statusBar().addPermanentWidget(self.statusZoom, 0)
+
+    # connect signals
+    self.itemSelect.connect(self.onSelectItem)
+    self.markerMoved.connect(self.onMarkerMoved)
+    self.markerChanged.connect(self.onMarkerChanged)
+    self.markerRemove.connect(self.onMarkerRemove)
+    self.markerInsert.connect(self.onMarkerInsert)
+    self.trackCreate.connect(self.onTrackCreate)
+    self.trackSave.connect(self.onTrackSave)
+    self.trackDelete.connect(self.onTrackDelete)
+    self.trackExtend.connect(self.onTrackExtend)
+    self.trackRename.connect(self.onTrackRename)
+    self.trackSelected.connect(self.onTrackSelected)
+    self.trackExportToPDF.connect(self.onTrackExportToPDF)
+    self.trackReorder.connect(self.onTrackReorder)
+    self.trackInvert.connect(self.onTrackInvert)
+    self.trackSplit.connect(self.onTrackSplit)
+    self.trackJoin.connect(self.onTrackJoin)
+
+    # actions
+    self.actionNew = QAction('&New', self)
+    self.actionNew.setShortcut(QKeySequence("Ctrl+N"))
+    self.actionNew.triggered.connect(self.onActionNew)
+    self.actionOpen = QAction('&Open...', self)
+    self.actionOpen.setShortcut(QKeySequence("Ctrl+O"))
+    self.actionOpen.triggered.connect(self.onActionOpen)
+    self.actionSave = QAction('&Save', self)
+    self.actionSave.setShortcut(QKeySequence("Ctrl+S"))
+    self.actionSave.triggered.connect(self.onActionSave)
+    self.actionSaveAs = QAction('Save &As', self)
+    self.actionSaveAs.setShortcut(QKeySequence("Ctrl+Shift+S"))
+    self.actionSaveAs.triggered.connect(self.onActionSaveAs)
+    self.actionExportPDF = QAction('&Export as PDF', self)
+    self.actionExportPDF.setShortcut(QKeySequence("Ctrl+E"))
+    self.actionExportPDF.triggered.connect(self.onActionExportPDF)
+    self.actionQuit = QAction('&Quit', self)
+    self.actionQuit.setShortcut(QKeySequence("Ctrl+Q"))
+    self.actionQuit.triggered.connect(self.onActionQuit)
+    self.actionCopyPosition = QAction('&Copy Coordinate', self)
+    self.actionCopyPosition.setShortcut(QKeySequence("Ctrl+C"))
+    self.actionCopyPosition.triggered.connect(self.onActionCopyPosition)
+    self.actionSettings = QAction('&Settings', self)
+    self.actionSettings.setShortcut(QKeySequence("Ctrl+T"))
+    self.actionSettings.triggered.connect(self.onActionSettings)
+    self.actionGoto = QAction('&Goto...', self)
+    self.actionGoto.setShortcut(QKeySequence("Ctrl+G"))
+    self.actionGoto.triggered.connect(self.onActionGoto)
+    self.actionZoomIn = QAction('Zoom &In', self)
+    self.actionZoomIn.setShortcut(QKeySequence("+"))
+    self.actionZoomIn.triggered.connect(self.onActionZoomIn)
+    self.actionZoomOut = QAction('Zoom &Out', self)
+    self.actionZoomOut.setShortcut(QKeySequence("-"))
+    self.actionZoomOut.triggered.connect(self.onActionZoomOut)
+    self.actionShowProfileView = QAction('Show &Profile View',
+                                         self, checkable=True)
+    self.actionShowProfileView.triggered.connect(self.onActionShowProfileView)
+    self.actionShowTreeView = QAction('Show &List View',
+                                      self, checkable=True)
+    self.actionShowTreeView.triggered.connect(self.onActionShowTreeView)
+    self.actionHelp = QAction('&Help', self)
+    self.actionHelp.setShortcut(QKeySequence("F1"))
+    self.actionHelp.triggered.connect(self.onHelp)
+    self.actionAbout = QAction('&About', self)
+    self.actionAbout.triggered.connect(self.onAbout)
+
+    # menu
+    self.menuBar = self.menuBar()
+    self.menuBar.setGeometry(QRect(0, 0, 400, 27))
+    self.menuFile = QMenu('&File',self.menuBar)
+    self.menuFile.addAction(self.actionNew)
+    self.menuFile.addSeparator()
+    self.menuFile.addAction(self.actionOpen)
+    self.menuFile.addAction(self.actionSave)
+    self.menuFile.addAction(self.actionSaveAs)
+    self.menuFile.addAction(self.actionExportPDF)
+    self.menuFile.addSeparator()
+    self.menuFile.addAction(self.actionQuit)
+    self.menuBar.addAction(self.menuFile.menuAction())
+    self.menuEdit = QMenu('&Edit',self.menuBar)
+    self.menuEdit.addAction(self.actionCopyPosition)
+    self.menuEdit.addAction(self.actionSettings)
+    self.menuBar.addAction(self.menuEdit.menuAction())
+
+    self.menuView = QMenu('&View',self.menuBar)
+    self.menuView.addAction(self.actionGoto)
+    self.menuFile.addSeparator()
+    self.menuView.addAction(self.actionZoomIn)
+    self.menuView.addAction(self.actionZoomOut)
+    self.menuFile.addSeparator()
+    self.menuView.addAction(self.actionShowProfileView)
+    self.actionShowProfileView.setChecked(True)
+    self.menuView.addAction(self.actionShowTreeView)
+    self.actionShowTreeView.setChecked(True)
+    self.menuBar.addAction(self.menuView.menuAction())
+    self.menuHelp = QMenu('&Help',self.menuBar)
+    self.menuHelp.addAction(self.actionHelp)
+    self.menuHelp.addAction(self.actionAbout)
+    self.menuBar.addAction(self.menuHelp.menuAction())
+    self.show()
+    self.mapView.setFocus()
+
+    # Initialize the tracks
+    self.tracks.initialize(self.mapView.scene(), self.demTiles)
+
+    # Perform the last initialization just after app.exec()
+    QTimer.singleShot(0,self.onFinalizeInitialization)
+
+    # in debug mode, launch self.test() in 1s
+    if common.debug:
+      self.timer = QTimer(self)
+      self.timer.setSingleShot(True)
+      self.timer.timeout.connect(self.test)
+      self.timer.start(1000)
+
+  ########################################################################
+  ########################################################################
+
+  def getConfigValue(self, key, sections=None):
+    value = common.config.getValue(key, sections)
+    if value is None:
+      x =[]
+      x[3]=5
+      dlg = MessageBoxWithOk(TEXT_BAD_CONFIG, parent=self)
+      dlg.exec()
+      self.close()
+    return value
+
+  def getTrackMetrics(self, trackID, marker=None):
+    return self.tracks.getTrackMetrics(trackID, marker)
+
+  def getCenterLatLon(self):
+    return self.mapView.scene().getVisibleSceneLatLonCenter()
+
+  def loadFile(self, filePath):
+    QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
+
+    trackIDList = self.tracks.importGPX(filePath)
+    if trackIDList:
+      for trackID in trackIDList:
+        self.treeView.appendItem(trackID)
+
+    self.onTrackSelected(trackID)
+    self.mapView.displayTrack(trackIDList, False)
+
+    self.openedFile = Path(filePath)
+    self.previousDir = Path(filePath).parent
+
+    QApplication.restoreOverrideCursor()
+
+  def saveTracks(self, fileName=None, trackID=None):
+    """
+    trackID can be None, and ID or a list of ID
+    if trackID is None => export all the tracks
+    """
+    if fileName is None:
+      path = self.previousDir if self.previousDir else Path('.')
+      rsl = QFileDialog.getSaveFileName(self,"Save track file",
+              str(path.resolve()), "GPX Files (*.gpx)",
+              options=QFileDialog.DontConfirmOverwrite)
+      if rsl[0]:
+        fileName = rsl[0]
+      else:
+        return
+    self.tracks.exportGPX(fileName, trackID)
+
+  def exportTracksToPDF(self, fileName=None, trackID=None):
+    """
+    trackID can be None, and ID or a list of ID
+    if trackID is None => export all the tracks
+    """
+    if not fileName:
+      path = self.previousDir if self.previousDir else Path('.')
+      rsl = QFileDialog.getSaveFileName(self,"Export track(s) ",
+              str(path.resolve()), "PDF Files (*.pdf)",
+              options = QFileDialog.DontConfirmOverwrite)
+      if not rsl[0]:
+        return
+      else:
+        fileName = rsl[0]
+
+    bookletDlg = BookletDialog(self.mapTiles, self.demTiles, self.tracks,
+                               fileName, trackID)
+    bookletDlg.exec()
+
+  def selectNextTrack(self):
+    trackIDs = self.tracks.getTrackIds()
+    if not self.currentMarker:
+      idx = 0
+    else:
+      idx = (trackIDs.index(self.currentMarker.trackID)+1) % len(trackIDs)
+    self.treeView.selectItem(trackIDs[idx])
+
+  def checkDemAuth(self, username, passwd):
+    QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
+    error =  self.demTiles.checkAuth((username, passwd))
+    QApplication.restoreOverrideCursor()
+    return error
+
+  def editSettings(self, displayedPage= None):
+    mapSource = self.getConfigValue('mapSource')
+    demSource = self.getConfigValue('demSource')
+    dlg = Settings(displayedPage, parent=self)
+    if dlg.exec(): # ok
+      common.config.saveConfig()
+      if self.getConfigValue('mapSource') != mapSource:
+        # map source has changed -> flush and redraw
+        self.mapTiles.flushTiles(True)
+        self.mapView.scene().getSceneTiles()
+      if self.getConfigValue('demSource') != demSource:
+        # dem source has changed -> flush
+        self.demTiles.flushTiles(True)
+    else: # cancel
+      pass
+
+  def test(self):
+    return
+    self.exportTracksToPDF('test.pdf')
+    QCoreApplication.instance().quit()

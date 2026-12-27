@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HikeCraft help</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+            border-bottom: 1px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        table th {
+            background: #f4f4f4;
+        }
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+  <p>Point-and-click trek planning app with instant elevation profiles and hiking time estimates, as well as PDF booklet export. </p>
+  <p><img alt="" src="./hikecraft.png" /></p>
+<p><strong>HikeCraft</strong> is an application designed to help hikers plan their routes by simply pointing and clicking on a map. The key features of the application include:
+- Instantaneous display of elevation changes along the route.
+- Automatic computation of hiking time.
+- Generation of a detailed notebook of the hike, complete with the map and all elevation and timing information.</p>
+<h1>Initial Setup</h1>
+<p>To display the <strong>map</strong>, HikeCraft downloads and caches <a href="https://tile.opentopomap.org">OpenTopoMap</a> or <a href="https://tile.openstreetmap.org">OpenStreetMap</a> map tiles.</p>
+<p>For full functionality, HikeCraft requires access to an <em>elevation</em> server. This involves a one-time free registration on the <a href="https://urs.earthdata.nasa.gov/users/new">NASA Earthdata servers</a>.</p>
+<p><img alt="Image" src="./firstTime.png" title="icon" />{: style="width:30%"}</p>
+<p>Upon first launch, a popup will prompt you to enter your NASA Earthdata credentials to gain free automatic access to elevation data. Follow these steps to enroll:
+- Visit the URL: <a href="https://urs.earthdata.nasa.gov/users/new">https://urs.earthdata.nasa.gov/users/new</a>
+- Enter your username and password.
+- Click the verify button to confirm the credentials.
+- Wait 10 seconds.
+- Once the green feedback "credentials verified" appears, click OK.</p>
+<p>You can also use the application without NASA Earthdata credentials, but the elevation profile will be flat, and the time estimation  will not account for elevation changes.</p>
+<p>You can enter the NASA Earthdata credentials later through Edit &gt; Settings &gt; Elevation.</p>
+<h1>Navigating the Map</h1>
+<h2>Scroll</h2>
+<ul>
+<li>Use the mouse to slide the map vertically or horizontally.</li>
+<li>Alternatively, use the arrow keys for small adjustments or CTRL + arrow keys for larger movements.</li>
+</ul>
+<h2>Zoom</h2>
+<ul>
+<li>Right-click on the map and select zoom-in or zoom-out, or use the mouse wheel to zoom in or out.</li>
+<li>Press '-' or '+' to zoom while keeping the center of the map fixed.</li>
+</ul>
+<h2>Copying the Geographical Position</h2>
+<ul>
+<li>Left-click on the map and select "Copy" to copy the geographical coordinates of the map's center to the clipboard.</li>
+<li>This position can then be pasted into other software (e.g., Google Maps).</li>
+</ul>
+<h1>Working with Waypoints and Tracks</h1>
+<h2>Create a Waypoint</h2>
+<p>Double-click on the map to add a waypoint.</p>
+<h2>Remove a Waypoint</h2>
+<ul>
+<li>Right-click on the waypoint and select "Remove" or hover over a waypoint and press "R."</li>
+<li>Alternatively, press "Delete" to remove the currently selected waypoint.</li>
+</ul>
+<h2>Insert a Waypoint in an Existing Track</h2>
+<p>Right-click on a track where you want to insert a waypoint and select "Insert."</p>
+<h2>Draw Track</h2>
+<ul>
+<li>Right-click on a waypoint and select "Extend" to start drawing a track.</li>
+<li>Extend an existing track by right-clicking on one of its extremities and selecting "Extend."</li>
+<li>Each subsequent left-click will add a new waypoint to the track.</li>
+<li>To finish drawing, right-click or press Escape.</li>
+<li>Alternatively, double-click on an extremity of an existing path.</li>
+</ul>
+<h2>Delete a Track</h2>
+<ul>
+<li>Right-click on a track and select "Delete."</li>
+<li>Alternatively, right-click on the track name in the left panel and select "Delete."</li>
+</ul>
+<h2>Split a Track</h2>
+<p>Right-click on a track where you want to split it and select "Split."</p>
+<h2>Join Two Tracks</h2>
+<p>Start extending a track and left-click on the extremity of the other track to join them.</p>
+<h2>Invert a Track</h2>
+<p>Right-click on a track and select "Invert."</p>
+<h1>Loading and Saving Waypoints and Tracks</h1>
+<p><strong>HikeCraft</strong> can load and save tracks generated by GPS devices or applications in the GPX format.</p>
+<h1>Creating a PDF Hike Booklet</h1>
+<p><strong>HikeCraft</strong> allows you to create a PDF booklet of the hike that includes the map and the profile of each track on separate pages. Select File &gt; Export to generate the booklet.</p>
+<p><img alt="" src="./booklet.png" /></p>
+</body>
+</html>

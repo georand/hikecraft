@@ -1,0 +1,13 @@
+[project]
+name = "hikecraft"
+version = "0.7.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "markdown>=3.10.2",
+    "numpy>=2.4.1",
+    "pyinstaller>=6.20.0",
+    "pyside6>=6.10.1",
+    "requests>=2.32.5",
+]
