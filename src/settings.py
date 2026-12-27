@@ -8,7 +8,7 @@
 
 APP_NAME = "HikeCraft"
 APP_NAME_LOW = "hikecraft"
-APP_VER    = "0.7"
+APP_VER    = "0.9"
 APP_AUTHOR = "georand"
 
 #####################################################################
