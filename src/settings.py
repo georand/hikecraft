@@ -94,6 +94,7 @@ BORDER_SCROLL = 20
 #####################################################################
 
 RESOURCE_DIR = "./res"
+EXAMPLE_DIR = "./example"
 CONFIG_FILE = APP_NAME_LOW + ".ini"
 HELP_FILE = "help.html"
 EXAMPLE_FILE = "example.gpx"

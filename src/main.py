@@ -48,13 +48,6 @@ def initialSettings():
   if firstTime:
     src = common.appDir / EXAMPLE_DIR / EXAMPLE_FILE
     dest = common.dataDir / EXAMPLE_FILE
-
-    print(common.appDir)
-    print(RESOURCE_DIR)
-    print(EXAMPLE_FILE)
-    print("==========")
-    print (src)
-    print(dest)
     sh_copy(src, dest)
 
   return firstTime
