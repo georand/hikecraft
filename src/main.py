@@ -46,12 +46,6 @@ def initialSettings():
     QStandardPaths.StandardLocation.CacheLocation)).expanduser() / APP_NAME_LOW
   common.cacheDir.mkdir(parents=True, exist_ok=True)
 
-  print(Path(sys.argv[0]).resolve())
-  print(common.appDir) 
-  print(common.dataDir)
-  print(common.configDir)
-  print(common.cacheDir)
-
   # copy example file to data dir
   if firstTime:
     src = common.appDir / EXAMPLE_DIR / EXAMPLE_FILE
