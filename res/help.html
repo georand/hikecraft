@@ -56,76 +56,98 @@
         a:hover {
             text-decoration: underline;
         }
+        kbd {
+            background: #f4f4f4;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            padding: 1px 5px;
+        }
+        .note {
+            border-left: 4px solid #3498db;
+            padding: 5px 15px;
+        }
     </style>
 </head>
 <body>
-  <p>Point-and-click trek planning app with instant elevation profiles and hiking time estimates, as well as PDF booklet export. </p>
-  <p><img alt="" src="./hikecraft.png" /></p>
-<p><strong>HikeCraft</strong> is an application designed to help hikers plan their routes by simply pointing and clicking on a map. The key features of the application include:
-- Instantaneous display of elevation changes along the route.
-- Automatic computation of hiking time.
-- Generation of a detailed notebook of the hike, complete with the map and all elevation and timing information.</p>
-<h1>Initial Setup</h1>
-<p>To display the <strong>map</strong>, HikeCraft downloads and caches <a href="https://tile.opentopomap.org">OpenTopoMap</a> or <a href="https://tile.openstreetmap.org">OpenStreetMap</a> map tiles.</p>
-<p>For full functionality, HikeCraft requires access to an <em>elevation</em> server. This involves a one-time free registration on the <a href="https://urs.earthdata.nasa.gov/users/new">NASA Earthdata servers</a>.</p>
-<p><img alt="Image" src="./firstTime.png" title="icon" />{: style="width:30%"}</p>
-<p>Upon first launch, a popup will prompt you to enter your NASA Earthdata credentials to gain free automatic access to elevation data. Follow these steps to enroll:
-- Visit the URL: <a href="https://urs.earthdata.nasa.gov/users/new">https://urs.earthdata.nasa.gov/users/new</a>
-- Enter your username and password.
-- Click the verify button to confirm the credentials.
-- Wait 10 seconds.
-- Once the green feedback "credentials verified" appears, click OK.</p>
-<p>You can also use the application without NASA Earthdata credentials, but the elevation profile will be flat, and the time estimation  will not account for elevation changes.</p>
-<p>You can enter the NASA Earthdata credentials later through Edit &gt; Settings &gt; Elevation.</p>
-<h1>Navigating the Map</h1>
-<h2>Scroll</h2>
+<p><img alt="HikeCraft" src="./hikecraft.png" /></p>
+<h1>HikeCraft</h1>
+<p><strong>HikeCraft</strong> helps hikers plan routes by pointing and clicking on a map.</p>
+<h2>Features</h2>
 <ul>
-<li>Use the mouse to slide the map vertically or horizontally.</li>
-<li>Alternatively, use the arrow keys for small adjustments or CTRL + arrow keys for larger movements.</li>
+<li>Instant display of <strong>elevation</strong> changes along the route</li>
+<li>Automatic hiking <strong>time</strong> estimation using <a href="https://en.wikipedia.org/wiki/Tobler%27s_hiking_function">Tobler's hiking function</a></li>
+<li>Import and export routes as <strong>GPX</strong></li>
+<li>Create a <strong>PDF booklet</strong> with maps, elevation profiles and timing</li>
 </ul>
-<h2>Zoom</h2>
+<h2>Contents</h2>
 <ul>
-<li>Right-click on the map and select zoom-in or zoom-out, or use the mouse wheel to zoom in or out.</li>
-<li>Press '-' or '+' to zoom while keeping the center of the map fixed.</li>
+<li><a href="#setup">Initial Setup</a></li>
+<li><a href="#map">Navigating the Map</a></li>
+<li><a href="#tracks">Waypoints and Tracks</a></li>
+<li><a href="#gpx">GPX Files</a></li>
+<li><a href="#pdf">PDF Hike Booklet</a></li>
+<li><a href="#data">Acknowledgements</a></li>
 </ul>
-<h2>Copying the Geographical Position</h2>
-<ul>
-<li>Left-click on the map and select "Copy" to copy the geographical coordinates of the map's center to the clipboard.</li>
-<li>This position can then be pasted into other software (e.g., Google Maps).</li>
-</ul>
-<h1>Working with Waypoints and Tracks</h1>
-<h2>Create a Waypoint</h2>
-<p>Double-click on the map to add a waypoint.</p>
-<h2>Remove a Waypoint</h2>
-<ul>
-<li>Right-click on the waypoint and select "Remove" or hover over a waypoint and press "R."</li>
-<li>Alternatively, press "Delete" to remove the currently selected waypoint.</li>
-</ul>
-<h2>Insert a Waypoint in an Existing Track</h2>
-<p>Right-click on a track where you want to insert a waypoint and select "Insert."</p>
-<h2>Draw Track</h2>
-<ul>
-<li>Right-click on a waypoint and select "Extend" to start drawing a track.</li>
-<li>Extend an existing track by right-clicking on one of its extremities and selecting "Extend."</li>
-<li>Each subsequent left-click will add a new waypoint to the track.</li>
-<li>To finish drawing, right-click or press Escape.</li>
-<li>Alternatively, double-click on an extremity of an existing path.</li>
-</ul>
-<h2>Delete a Track</h2>
-<ul>
-<li>Right-click on a track and select "Delete."</li>
-<li>Alternatively, right-click on the track name in the left panel and select "Delete."</li>
-</ul>
-<h2>Split a Track</h2>
-<p>Right-click on a track where you want to split it and select "Split."</p>
-<h2>Join Two Tracks</h2>
-<p>Start extending a track and left-click on the extremity of the other track to join them.</p>
-<h2>Invert a Track</h2>
-<p>Right-click on a track and select "Invert."</p>
-<h1>Loading and Saving Waypoints and Tracks</h1>
-<p><strong>HikeCraft</strong> can load and save tracks generated by GPS devices or applications in the GPX format.</p>
-<h1>Creating a PDF Hike Booklet</h1>
-<p><strong>HikeCraft</strong> allows you to create a PDF booklet of the hike that includes the map and the profile of each track on separate pages. Select File &gt; Export to generate the booklet.</p>
-<p><img alt="" src="./booklet.png" /></p>
+
+<h2 id="setup">Initial Setup</h2>
+<p>HikeCraft downloads and caches map tiles from <a href="https://opentopomap.org">OpenTopoMap</a> or <a href="https://www.openstreetmap.org">OpenStreetMap</a>.</p>
+<p>Elevation data comes from NASA Earthdata and requires a free, one-time registration. On first launch, a popup asks for your credentials:</p>
+<p><img alt="First launch popup" src="./firstTime.png" /></p>
+<ol>
+<li><a href="https://urs.earthdata.nasa.gov/users/new">Create a NASA Earthdata account</a>.</li>
+<li>Enter your username and password in the popup.</li>
+<li>Click <strong>Verify</strong>.</li>
+<li>Wait about 10 seconds for the green "credentials verified" message.</li>
+<li>Click <strong>OK</strong>.</li>
+</ol>
+<div class="note"><p><strong>Note:</strong> without credentials, HikeCraft still works, but elevation profiles are flat and time estimates ignore elevation changes. You can add credentials later in <strong>Edit &gt; Settings &gt; Elevation</strong>.</p></div>
+
+<h2 id="map">Navigating the Map</h2>
+<table>
+<tr><th>Action</th><th>How</th></tr>
+<tr><td>Scroll</td><td>Drag with the mouse</td></tr>
+<tr><td>Scroll in small steps</td><td>Arrow keys</td></tr>
+<tr><td>Scroll in large steps</td><td><kbd>Ctrl</kbd> + arrow keys</td></tr>
+<tr><td>Zoom</td><td>Mouse wheel, or right-click &gt; zoom in / zoom out</td></tr>
+<tr><td>Zoom on the map center</td><td><kbd>+</kbd> / <kbd>-</kbd></td></tr>
+<tr><td>Copy coordinates</td><td>Left-click the map &gt; <strong>Copy</strong> (copies the map center)</td></tr>
+</table>
+<p>Copied coordinates can be pasted into other software, such as Google Maps.</p>
+
+<h2 id="tracks">Waypoints and Tracks</h2>
+<h3>Waypoints</h3>
+<table>
+<tr><th>Action</th><th>How</th></tr>
+<tr><td>Create</td><td>Double-click the map</td></tr>
+<tr><td>Remove</td><td>Right-click &gt; <strong>Remove</strong>, or hover and press <kbd>R</kbd></td></tr>
+<tr><td>Remove the selected waypoint</td><td><kbd>Delete</kbd></td></tr>
+<tr><td>Insert into a track</td><td>Right-click the track &gt; <strong>Insert</strong></td></tr>
+</table>
+<h3>Drawing Tracks</h3>
+<ol>
+<li>Right-click a waypoint or a track end and select <strong>Extend</strong> (or double-click a track end).</li>
+<li>Left-click to add each new waypoint.</li>
+<li>Right-click or press <kbd>Esc</kbd> to finish.</li>
+</ol>
+<h3>Editing Tracks</h3>
+<table>
+<tr><th>Action</th><th>How</th></tr>
+<tr><td>Delete</td><td>Right-click the track (on the map or in the left panel) &gt; <strong>Delete</strong></td></tr>
+<tr><td>Split</td><td>Right-click the split point &gt; <strong>Split</strong></td></tr>
+<tr><td>Join</td><td>While extending a track, left-click the end of another</td></tr>
+<tr><td>Invert</td><td>Right-click the track &gt; <strong>Invert</strong></td></tr>
+</table>
+
+<h2 id="gpx">GPX Files</h2>
+<p>HikeCraft loads and saves waypoints and tracks in GPX format, compatible with GPS devices and other applications.</p>
+
+<h2 id="pdf">PDF Hike Booklet</h2>
+<p>Select <strong>File &gt; Export</strong> to create a booklet with each track's map and elevation profile on separate pages.</p>
+<p><img alt="Example booklet" src="./booklet.png" /></p>
+
+<h2 id="data">Acknowledgements</h2>
+<p>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+<p>OpenTopoMap map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>).</p>
+<p>Elevation data courtesy of <a href="https://www.earthdata.nasa.gov">NASA Earthdata</a>.</p>
 </body>
 </html>

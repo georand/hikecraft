@@ -1,4 +1,4 @@
-![HikeCraft](./hikecraft.png)
+![HikeCraft](./res/hikecraft.png)
 
 # HikeCraft
 
@@ -6,10 +6,10 @@
 
 ## Features
 
-- Instant display of elevation changes along the route
-- Automatic hiking time estimation
-- GPX import and export
-- PDF hike booklet with maps, elevation profiles and timing
+- Instant display of **elevation** changes along the route
+- Automatic hiking **time** estimation using [Tobler's hiking function](https://en.wikipedia.org/wiki/Tobler%27s_hiking_function)
+- Import and export route as **GPX**
+- Create **PDF booklet** with maps, elevation profiles and timing
 
 ## Contents
 
@@ -19,7 +19,7 @@
 - [Waypoints and Tracks](#waypoints-and-tracks)
 - [GPX Files](#gpx-files)
 - [PDF Hike Booklet](#pdf-hike-booklet)
-- [Map Data](#map-data)
+- [Acknowledgements](#acknowledgements)
 
 ## Installation
 
@@ -54,7 +54,7 @@ HikeCraft downloads and caches map tiles from [OpenTopoMap](https://opentopomap.
 
 Elevation data comes from NASA Earthdata and requires a free, one-time registration. On first launch, a popup asks for your credentials:
 
-![First launch popup](./firstTime.png)
+![First launch popup](./res/firstTime.png)
 
 1. [Create a NASA Earthdata account](https://urs.earthdata.nasa.gov/users/new).
 2. Enter your username and password in the popup.
@@ -112,6 +112,10 @@ HikeCraft loads and saves waypoints and tracks in GPX format, compatible with GP
 
 Select **File > Export** to create a booklet with each track's map and elevation profile on separate pages.
 
-## Map Data
+## Acknowledgements
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). OpenTopoMap map style © [OpenTopoMap](https://opentopomap.org) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+OpenTopoMap map style © [OpenTopoMap](https://opentopomap.org) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)).
+
+Elevation data courtesy of [NASA Earthdata](https://www.earthdata.nasa.gov).
