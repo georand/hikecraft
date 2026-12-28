@@ -17,13 +17,9 @@ from settings import *
 debug = False
 
 logger = getLogger(APP_NAME+'_'+APP_VER)
-
-appDir = None
-
-configDir = None
-
-AppData = None
-
-cacheDir = None
+appDir = Path('.')
+dataDir = Path('.')
+configDir = Path('.')
+cacheDir = Path('.')
 
 config = None

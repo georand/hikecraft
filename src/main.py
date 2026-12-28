@@ -14,7 +14,7 @@ from pathlib import Path
 from shutil import copy as sh_copy
 import logging
 
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication, QMainWindow, QLabel
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QColor
 from PySide6.QtCore import Qt, QTimer, QStandardPaths
 
@@ -23,26 +23,34 @@ from settings import *
 from utils.config import Config
 from gui.mainwindow import MainWindow
 
+def isPyinstaller() -> bool:
+    return getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS")
+
 def initialSettings():
 
-  common.appDir = Path(sys.argv[0]).resolve().parent.expanduser()
-  common.dataDir = Path(QStandardPaths.writableLocation(
-    QStandardPaths.AppDataLocation)).expanduser() / APP_NAME_LOW
-  common.configDir = Path(QStandardPaths.writableLocation(
-    QStandardPaths.ConfigLocation)).expanduser() / APP_NAME_LOW
-  common.cacheDir = Path(QStandardPaths.writableLocation(
-    QStandardPaths.CacheLocation)).expanduser() / APP_NAME_LOW
-
-  #check dir and create f necessary
-  if not common.dataDir.exists():
-    firstTime = True
-    common.dataDir.mkdir()
+  if isPyinstaller():
+    common.appDir = Path(sys.argv[0]).resolve().parent.expanduser()     
   else:
-    firstTime = False
-  if not common.configDir.exists():
-    common.configDir.mkdir()
-  if not common.cacheDir.exists():
-    common.cacheDir.mkdir()
+    common.appDir = Path(sys.argv[0]).resolve().parent.parent.expanduser()
+
+  common.dataDir = Path(QStandardPaths.writableLocation(
+    QStandardPaths.StandardLocation.AppDataLocation)).expanduser() / APP_NAME_LOW
+  firstTime = (not common.dataDir.exists())
+  common.dataDir.mkdir(parents=True, exist_ok=True)
+    
+  common.configDir = Path(QStandardPaths.writableLocation(
+    QStandardPaths.StandardLocation.ConfigLocation)).expanduser() / APP_NAME_LOW
+  common.configDir.mkdir(parents=True, exist_ok=True)
+    
+  common.cacheDir = Path(QStandardPaths.writableLocation(
+    QStandardPaths.StandardLocation.CacheLocation)).expanduser() / APP_NAME_LOW
+  common.cacheDir.mkdir(parents=True, exist_ok=True)
+
+  print(Path(sys.argv[0]).resolve())
+  print(common.appDir) 
+  print(common.dataDir)
+  print(common.configDir)
+  print(common.cacheDir)
 
   # copy example file to data dir
   if firstTime:
@@ -77,7 +85,7 @@ def checkConfig(config):
 
 def generateAppIcon():
   label = QLabel()
-  label.setAlignment(Qt.AlignCenter)
+  label.setAlignment(Qt.AlignmentFlag.AlignCenter)
   c = QColor('#147828')
   label.setStyleSheet("background-color: transparent; font-size:128px; color: #147828")
   label.setText("\u2618")
@@ -122,6 +130,7 @@ class Application(QApplication):
 
     self.setApplicationName(APP_NAME)
 
+    self.mainWindow: QMainWindow | None = None
     self.setWindowIcon(generateAppIcon())
 
     self.setStyleSheet("""
@@ -137,9 +146,11 @@ if __name__ == '__main__':
   firstTime = initialSettings()
 
   if firstTime:
-    filePath = common.dataDir / "example.gpx"
+    filePath = common.dataDir / EXAMPLE_FILE
   else:
     filePath = args.filePath
+
+  print("**************",filePath)
 
   common.config = Config(common.configDir,CONFIG_FILE)
 
