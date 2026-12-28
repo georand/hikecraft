@@ -195,11 +195,18 @@ class MainWindow(QMainWindow):
         return
 
     # save some config values
+    if self.openedFile is not None:
+      common.config.setValue('recentFile', self.openedFile)
+    else:
+      common.config.setValue('recentFile', '')
+
     common.config.setValue('geometry',
       [ self.geometry().x(), self.geometry().y(),
         self.geometry().width(), self.geometry().height() ])
+
     common.config.setValue('mapSize',[self.mapView.width(),
                                     self.mapView.height()])
+
     if self.getConfigValue('memorizePosition'):
       common.config.setValue('zoom', self.mapView.mapScene.zoom)
       center = self.getCenterLatLon()
@@ -218,17 +225,22 @@ class MainWindow(QMainWindow):
     if key == Qt.Key_F5: # redraw  the map scene
       self.mapView.scene().update()
       self.mapView.resetCachedContent()
+      self.mapView.setFocus()
       self.mapView.viewport().update()
+      self.update()
     elif event.key() == Qt.Key_Tab and event.modifiers() == Qt.ControlModifier:
       self.selectNextTrack()
     else:
       super().keyPressEvent(event)
-    # self.mapView.setFocus()
-    # self.update()
 
   @Slot()
   def onFinalizeInitialization(self):
     # load the file passed through argument
+    if ( not self.initialFile
+         and common.config.getValue('loadRecentFileAtStartup')
+         and common.config.getValue('recentfile') ):
+      self.initialFile = common.config.getValue('recentfile')
+
     if self.initialFile:
       path = Path(self.initialFile)
       if  path.exists():
@@ -611,10 +623,11 @@ class MainWindow(QMainWindow):
               str(path.resolve()), "GPX Files (*.gpx)",
               options=QFileDialog.DontConfirmOverwrite)
       if rsl[0]:
-        fileName = rsl[0]
+        filePath = rsl[0]
+        self.openedFile = Path(filePath)
       else:
         return
-    self.tracks.exportGPX(fileName, trackID)
+    self.tracks.exportGPX(filePath, trackID)
 
   def exportTracksToPDF(self, fileName=None, trackID=None):
     """

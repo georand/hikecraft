@@ -29,22 +29,23 @@ def isPyinstaller() -> bool:
 def initialSettings():
 
   if isPyinstaller():
-    common.appDir = Path(sys.argv[0]).resolve().parent.expanduser()     
+    common.appDir = Path(sys.argv[0]).resolve().parent.expanduser()
   else:
     common.appDir = Path(sys.argv[0]).resolve().parent.parent.expanduser()
 
   common.dataDir = Path(QStandardPaths.writableLocation(
     QStandardPaths.StandardLocation.AppDataLocation)).expanduser() / APP_NAME_LOW
-  firstTime = (not common.dataDir.exists())
   common.dataDir.mkdir(parents=True, exist_ok=True)
-    
+
   common.configDir = Path(QStandardPaths.writableLocation(
     QStandardPaths.StandardLocation.ConfigLocation)).expanduser() / APP_NAME_LOW
   common.configDir.mkdir(parents=True, exist_ok=True)
-    
+
   common.cacheDir = Path(QStandardPaths.writableLocation(
     QStandardPaths.StandardLocation.CacheLocation)).expanduser() / APP_NAME_LOW
   common.cacheDir.mkdir(parents=True, exist_ok=True)
+
+  firstTime =  not (common.configDir / CONFIG_FILE).exists()
 
   # copy example file to data dir
   if firstTime:
@@ -54,11 +55,8 @@ def initialSettings():
 
   return firstTime
 
+
 def checkConfig(config):
-  if not config.getValue('dataDir'):
-    config.setValue('dataDir', common.dataDir)
-  else:
-    common.dataDir = Path(config.getValue('dataDir'))
 
   l = list(MAP_SOURCES.keys())
   if not config.getValue('mapSource') in l:
@@ -139,16 +137,24 @@ if __name__ == '__main__':
 
   firstTime = initialSettings()
 
-  if firstTime:
-    filePath = common.dataDir / EXAMPLE_FILE
-  else:
-    filePath = args.filePath
-
-  print("**************",filePath)
-
   common.config = Config(common.configDir,CONFIG_FILE)
 
   checkConfig(common.config)
+
+  filePath = args.filePath
+
+  if filePath is None and firstTime:
+    filePath = common.dataDir / EXAMPLE_FILE
+
+  if not common.config.getValue('dataDir'):
+    common.config.setValue('dataDir', common.dataDir)
+  else:
+    common.dataDir = Path(common.config.getValue('dataDir'))
+
+  if not common.config.getValue('cacheDir'):
+    common.config.setValue('cacheDir', common.cacheDir)
+  else:
+    common.dataDir = Path(common.config.getValue('cacheDir'))
 
   if args.debug:
     common.debug = True

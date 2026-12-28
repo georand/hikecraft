@@ -14,9 +14,10 @@ APP_AUTHOR = "georand"
 #####################################################################
 
 DEFAULT_CONFIG = {
-  'directories':{
+  'LocalStorage':{
     'dataDir': "",
     'cacheDir': "",
+    'recentFile': "",
   },
   'Appearance':{
     'unselectedTrackColor': "#FC7307",
@@ -25,12 +26,13 @@ DEFAULT_CONFIG = {
     'markerWidth':          10,
   },
   'StartValues':{
-    'memorizePosition': True,
-    'center':           "44.8489, 5.49106", #"45.83267, 6.86518",
-    'geometry':         "140, 50, 1500, 960",
-    'mapSize':          "150, 750",
-    'zoom':             13, #15,
-    'askSaveOnExit':    True
+    'memorizePosition':        True,
+    'center':                  "44.8489, 5.49106", #"45.83267, 6.86518",
+    'geometry':                "140, 50, 1500, 960",
+    'mapSize':                 "150, 750",
+    'zoom':                    13, #15,
+    'loadRecentFileAtStartup': False,
+    'askSaveOnExit':           True,
   },
   'Map':{
     'mapSource': "otm",
