@@ -18,6 +18,7 @@ from settings import *
 from gui.dialogs import ( TextLabel, TextEdit, fixedSizePolicy,
                           expandingSizePolicy, computeTextSize, )
 from geo.profile import computeCurve
+from geo.geotools import formatHikingTime
 
 class Curve(QWidget):
   def __init__(self, parent=None):
@@ -199,9 +200,7 @@ class ProfileView(QWidget):
       self.totalDistance.setText(f"{data['totalDistance']/1000:.1f}km")
       self.totalAscent.setText(f"+{data['totalAscent']:.0f}m")
       self.totalDescent.setText(f"-{data['totalDescent']:.0f}m")
-      h = int(data['totalTime'])
-      mn = int(60 * (data['totalTime'] - h)+0.5)
-      self.totalTime.setText(f"{h}h{mn}mn")
+      self.totalTime.setText(formatHikingTime(data['totalTime']))
     else:
       self.totalDistance.setText('-')
       self.totalAscent.setText('-')
@@ -217,9 +216,7 @@ class ProfileView(QWidget):
       else:
         self.markerEle.setText('')
       self.markerDistance.setText(f"{data['markerDistance']/1000:.1f}km")
-      h = int(data['markerTime'])
-      mn = int(60 * (data['markerTime'] - h)+0.5)
-      self.markerTime.setText(f"{h}h{mn}mn")
+      self.markerTime.setText(formatHikingTime(data['markerTime']))
     else:
       self.markerPos.setText('-')
       self.markerEle.setText('-')

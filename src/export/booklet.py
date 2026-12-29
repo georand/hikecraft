@@ -19,7 +19,7 @@ from settings import *
 from utils.download import Cache
 from geo.profile import Profile, computeTextSize, triangle
 from geo.geotools import (getMapTileIdFromlatLon, getLatLonFromMapTileId,
-                      latLonBoxToZoom, getMapScale, )
+                      latLonBoxToZoom, getMapScale, formatHikingTime, )
 
 class BookletDialog(QDialog):
   def __init__(self, mapTiles, demTiles, tracks, filename,
@@ -343,9 +343,7 @@ class Booklet(QThread):
       sDist = f"{data['totalDistance']/1000:.1f}km"
     else:
       sDist = f"{data['totalDistance']/1000:.0f}km"
-    h = int(data['totalTime'])
-    mn = int(60 * (data['totalTime'] - h)+0.5)
-    sTime = f"{h}h{mn}mn"
+    sTime = formatHikingTime(data['totalTime'])
     sAscent = f"+{data['totalAscent']:.0f}m"
     sDescent = f"-{data['totalDescent']:.0f}m"
 

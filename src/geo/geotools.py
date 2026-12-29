@@ -144,6 +144,20 @@ def getHikingTime(distance, deltaElevation, flatSpeed):
   hours = distance/(1000*speed*ratio) #km/h
   return float(hours)
 
+def formatHikingTime(hours):
+  """
+  Format a duration, rounded to the nearest minute
+
+  Args:
+      hours (float): Duration in decimal hours
+
+  Returns:
+      str: Formatted duration, e.g. "4h05mn"
+  """
+  # round before splitting, to avoid results like 4h60mn
+  h, mn = divmod(int(hours*60 + 0.5), 60)
+  return f"{h}h{mn:02d}mn"
+
 def getDistance(latLonA, latLonB, elevA=0, elevB=0, earthRadius = None):
   """
   Compute distance between two points using the haversine formula
