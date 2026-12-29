@@ -113,8 +113,8 @@ EXAMPLE_FILE = "example.gpx"
 
 ###########################################################################
 
-TEXT_ABOUT = f"""<center><p><b>     {APP_NAME} {APP_VER}     </b></p><p>  souce code available at
-<br> <a href='https://github.com/georand'> Georand</a> </p></center>
+TEXT_ABOUT = f"""<center><p><b>     {APP_NAME} {APP_VER}     </b></p><p>  source code available at
+<br> <a href='https://github.com/georand/hikecraft'>https://github.com/georand/hikecraft</a> </p></center>
 """
 TEXT_JOIN_TRACK = "Join the two tracks?"
 TEXT_DELETE_TRACK = "Delete track?"
