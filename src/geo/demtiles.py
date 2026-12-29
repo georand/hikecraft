@@ -27,6 +27,10 @@ from utils import common
 from settings import *
 from utils.download import Download, Cache, TileState, Failures
 
+def encodeAuth(auth):
+  # requests only accepts latin-1 strings, but any bytes
+  return tuple(e.encode('utf-8') if e else None for e in auth)
+
 class DemDownload(Download):
   def __init__(self, tile, callback, stopEvent, auth = (None, None)):
     super().__init__(tile, callback, stopEvent, auth)
@@ -87,7 +91,7 @@ class DemTiles(QObject):
     download = DemDownload(tile=self.tiles[tileID],
                            callback=self.downloadDone.emit,
                            stopEvent=self.stopEvent,
-                           auth=self.getAuth())
+                           auth=encodeAuth(self.getAuth()))
     self.tiles[tileID]['state'] = TileState.QUEUED
     self.threadPool.start(download)
 
@@ -181,7 +185,7 @@ class DemTiles(QObject):
   def getAuth(self):
     data = common.config.getValue('demAuth')
     if data:
-      auth = tuple(b64decode(data).decode('ascii').split(':', 1))
+      auth = tuple(b64decode(data).decode('utf-8').split(':', 1))
       if all(auth): # else the fields have been left empty
         return auth
     return (None, None)
@@ -190,27 +194,29 @@ class DemTiles(QObject):
     '''
     verify credentials for DEM access
     use the auth tuple(username, password) or the config authentication data
+    return None if they are valid, or else an HTTP error code
     '''
     if not auth:
       auth = self.getAuth()
+    if not all(auth):
+      return 401
     try:
       with requests.session() as s:
         s.headers={'User-Agent':f'{APP_NAME}/{APP_VER}'}
         demSource = DEM_SOURCES[common.config.getValue('demSource')]
         url = demSource['url'].format('N45E006', 'N45E006')
         redirect = s.get(url, timeout=DOWNLOAD_TIMEOUT)
-        r = s.get(redirect.url, stream=True, auth=auth,
+        r = s.get(redirect.url, stream=True, auth=encodeAuth(auth),
                   timeout=DOWNLOAD_TIMEOUT)
         r.raise_for_status()
     except requests.exceptions.HTTPError as e:
-      if e.response.status_code == 401:
-        return 401
-      else:
-        return None
+      return e.response.status_code
     # no network
     except (requests.exceptions.Timeout,
             requests.exceptions.ConnectionError):
       return 408
+    except requests.exceptions.RequestException:
+      return 520
     return None
 
   def checkTileInCache(self, latLon):

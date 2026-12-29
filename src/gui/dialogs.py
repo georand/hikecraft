@@ -376,6 +376,8 @@ class Settings(QDialog):
     self.verifyLayout.addWidget(TextLabel("Wrong credentials", color='red'))
     self.verifyLayout.addWidget(TextLabel("Credentials verified ",
                                           color='green'))
+    self.verifyError = TextLabel("", color='red')
+    self.verifyLayout.addWidget(self.verifyError)
     self.verifyLayout.setCurrentIndex(0)
     layout3.addLayout(self.verifyLayout, 0,1)
     layout = page.layout()
@@ -447,8 +449,15 @@ class Settings(QDialog):
     QApplication.processEvents()
     error = self.mainWindow.checkDemAuth(self.username.text(),
                                          self.password.text())
-    if error:
+    if error == 401:
       self.verifyLayout.setCurrentIndex(2)
+    elif error:
+      # the credentials may be correct
+      if error == 408:
+        self.verifyError.setText("Server unreachable")
+      else:
+        self.verifyError.setText(f"Unable to verify (error {error})")
+      self.verifyLayout.setCurrentIndex(4)
     else:
       self.verifyLayout.setCurrentIndex(3)
       # wait 1 second and emulate ok button
@@ -497,7 +506,7 @@ class Settings(QDialog):
     self.demRegisterUrlLabel.setText(f"<a href='{url}'> {url}</a>")
     data = config.getValue('demAuth')
     if data:
-      auth = tuple(b64decode(data).decode('ascii').split(':'))
+      auth = tuple(b64decode(data).decode('utf-8').split(':', 1))
     else:
       auth = ('', '')
     self.username.setText(auth[0])
@@ -536,7 +545,7 @@ class Settings(QDialog):
 
     # Elevation
     data = self.username.text()+':'+self.password.text()
-    data = b64encode(data.encode('ascii')).decode('ascii')
+    data = b64encode(data.encode('utf-8')).decode('ascii')
     config.setValue('demAuth', data)
 
     # Hiking

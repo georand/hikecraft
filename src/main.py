@@ -72,13 +72,18 @@ def checkConfig(config):
   if not config.getValue('demSource') in l:
     config.setValue('demSource', l[0])
 
-  center = config.getValue('center')
-  if center[0] < -90 or center[0] > 90 or center[1] < -180 or center[1] > 180:
-    config.setValue('center', DEFAULT_CONFIG['Startup']['center'])
+  try:
+    lat, lon = config.getValue('center')
+    valid = -90 <= lat <= 90 and -180 <= lon <= 180
+  except (TypeError, ValueError): # not two numbers
+    valid = False
+  if not valid:
+    config.setValue('center', DEFAULT_CONFIG['StartValues']['center'])
 
   zoom = config.getValue('zoom')
   mapSource = MAP_SOURCES[config.getValue('mapSource')]
-  if not zoom in range(mapSource['minZoom'], mapSource['maxZoom']):
+  if ( type(zoom) is not int
+       or not mapSource['minZoom'] <= zoom <= mapSource['maxZoom'] ):
     config.setValue('zoom', DEFAULT_CONFIG['StartValues']['zoom'])
 
 def generateAppIcon():
