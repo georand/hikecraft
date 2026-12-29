@@ -16,7 +16,7 @@ import logging
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QLabel
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QColor
-from PySide6.QtCore import Qt, QTimer, QStandardPaths
+from PySide6.QtCore import QLocale, Qt, QTimer, QStandardPaths
 
 from utils import common
 from settings import *
@@ -162,6 +162,9 @@ if __name__ == '__main__':
   else:
     common.debug = False
     setLogger(logging.ERROR)
+
+  # use '.' as decimal separator whatever the system language
+  QLocale.setDefault(QLocale.c())
 
   app = Application()
 
