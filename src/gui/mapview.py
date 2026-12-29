@@ -288,7 +288,8 @@ class MapView(QGraphicsView):
     if self.contextMenuItem:
       item = self.contextMenuItem
     else:
-      item = self.getNearbyItem()
+      #item = self.getNearbyItem()
+      item = self.mainWindow.currentMarker
     if item and isinstance(item, MarkerBase):
       self.mainWindow.markerRemove.emit(item)
 

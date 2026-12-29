@@ -340,8 +340,9 @@ class MainWindow(QMainWindow):
     selectMarker = self.tracks.extendTrack(marker, newPos)
     if wasPoint:
       self.treeView.changeParent(marker.trackID)
-    else:
-      self.onSelectItem(selectMarker)
+    # else:
+    #   self.onSelectItem(selectMarker)
+    self.onSelectItem(selectMarker)
 
   @Slot()
   def onTrackSave(self, trackID):
@@ -612,12 +613,12 @@ class MainWindow(QMainWindow):
 
     QApplication.restoreOverrideCursor()
 
-  def saveTracks(self, fileName=None, trackID=None):
+  def saveTracks(self, filePath=None, trackID=None):
     """
     trackID can be None, and ID or a list of ID
     if trackID is None => export all the tracks
     """
-    if fileName is None:
+    if filePath is None:
       path = self.previousDir if self.previousDir else Path('.')
       rsl = QFileDialog.getSaveFileName(self,"Save track file",
               str(path.resolve()), "GPX Files (*.gpx)",
@@ -629,12 +630,12 @@ class MainWindow(QMainWindow):
         return
     self.tracks.exportGPX(filePath, trackID)
 
-  def exportTracksToPDF(self, fileName=None, trackID=None):
+  def exportTracksToPDF(self, filePath=None, trackID=None):
     """
     trackID can be None, and ID or a list of ID
     if trackID is None => export all the tracks
     """
-    if not fileName:
+    if not filePath:
       path = self.previousDir if self.previousDir else Path('.')
       rsl = QFileDialog.getSaveFileName(self,"Export track(s) ",
               str(path.resolve()), "PDF Files (*.pdf)",
@@ -642,10 +643,10 @@ class MainWindow(QMainWindow):
       if not rsl[0]:
         return
       else:
-        fileName = rsl[0]
+        filePath = rsl[0]
 
     bookletDlg = BookletDialog(self.mapTiles, self.demTiles, self.tracks,
-                               fileName, trackID)
+                               filePath, trackID)
     bookletDlg.exec()
 
   def selectNextTrack(self):
