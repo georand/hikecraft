@@ -49,6 +49,7 @@ class MainWindow(QMainWindow):
   trackInvert = Signal(object)
   trackSplit= Signal(object)
   trackJoin= Signal(object, object)
+  flatSpeedChanged = Signal(float)
 
   def __init__(self, filePath, parent=None):
     super().__init__(parent)
@@ -418,6 +419,12 @@ class MainWindow(QMainWindow):
       self.tracks.reorderTracks(self.treeView.getItemValueList())
       self.onSelectItem(selectMarker)
 
+  @Slot(float)
+  def onFlatSpeedChanged(self, speed):
+    common.config.setValue('flatSpeed', round(speed, 1))
+    self.tracks.updateHikingTimes()
+    self.profileView.updateProfile(self.currentMarker)
+
   ########################################################################
   #                            GUI SETUP
   ########################################################################
@@ -482,6 +489,7 @@ class MainWindow(QMainWindow):
     self.trackInvert.connect(self.onTrackInvert)
     self.trackSplit.connect(self.onTrackSplit)
     self.trackJoin.connect(self.onTrackJoin)
+    self.flatSpeedChanged.connect(self.onFlatSpeedChanged)
 
     # actions
     self.actionNew = QAction('&New', self)
@@ -666,6 +674,7 @@ class MainWindow(QMainWindow):
   def editSettings(self, displayedPage= None):
     mapSource = self.getConfigValue('mapSource')
     demSource = self.getConfigValue('demSource')
+    flatSpeed = self.getConfigValue('flatSpeed')
     dlg = Settings(displayedPage, parent=self)
     if dlg.exec(): # ok
       common.config.saveConfig()
@@ -676,6 +685,10 @@ class MainWindow(QMainWindow):
       if self.getConfigValue('demSource') != demSource:
         # dem source has changed -> flush
         self.demTiles.flushTiles(True)
+      if self.getConfigValue('flatSpeed') != flatSpeed:
+        # flat speed has changed -> update the times and the profile
+        self.profileView.setFlatSpeed(self.getConfigValue('flatSpeed'))
+        self.onFlatSpeedChanged(self.getConfigValue('flatSpeed'))
     else: # cancel
       pass
 

@@ -8,7 +8,7 @@
 
 from PySide6.QtWidgets import ( QApplication, QWidget, QLabel, QFrame, QGroupBox,
                                 QGridLayout, QHBoxLayout, QVBoxLayout,
-                                QSizePolicy, )
+                                QSizePolicy, QDoubleSpinBox, )
 from PySide6.QtCore import (Qt, Signal, QPoint, QLine)
 from PySide6.QtGui import (QPainter, QColor, QPalette, QBrush, QPen, QFont,
                            QFontMetrics, QPolygon)
@@ -16,7 +16,7 @@ from PySide6.QtGui import (QPainter, QColor, QPalette, QBrush, QPen, QFont,
 from utils import common
 from settings import *
 from gui.dialogs import ( TextLabel, TextEdit, fixedSizePolicy,
-                          expandingSizePolicy, )
+                          expandingSizePolicy, computeTextSize, )
 from geo.profile import computeCurve
 
 class Curve(QWidget):
@@ -129,6 +129,12 @@ class ProfileView(QWidget):
     self.updateProfile(self.selectedMarker)
     super().resizeEvent(event)
 
+  def setFlatSpeed(self, speed):
+    # display the speed without notifying the main window
+    self.flatSpeed.blockSignals(True)
+    self.flatSpeed.setValue(speed)
+    self.flatSpeed.blockSignals(False)
+
   def updateProfile(self, selectedMarker=None):
     self.selectedMarker = selectedMarker
     if selectedMarker:
@@ -240,6 +246,20 @@ class ProfileView(QWidget):
     g1Layout.addWidget(TextLabel("Estimated time:", fixedSize=True), 3, 0)
     self.totalTime = TextEdit(fixedSize=7, readOnly=True, sunken=True)
     g1Layout.addWidget(self.totalTime, 3, 1)
+    
+    g1Layout.addWidget(TextLabel("Flat speed (km/h):", fixedSize=True), 4, 0)
+    self.flatSpeed = QDoubleSpinBox()
+    self.flatSpeed.setButtonSymbols(QDoubleSpinBox.NoButtons)
+    self.flatSpeed.setRange(1.0, 40.0)
+    self.flatSpeed.setSingleStep(0.1)
+    self.flatSpeed.setDecimals(1)
+    self.flatSpeed.setFixedWidth(
+      computeTextSize(self.totalTime.font(), nbChars=7)[0])
+    # notify only when the edition is finished, not at each key stroke
+    self.flatSpeed.setKeyboardTracking(False)
+    self.setFlatSpeed(self.mainWindow.getConfigValue('flatSpeed'))
+    self.flatSpeed.valueChanged.connect(self.mainWindow.flatSpeedChanged)
+    g1Layout.addWidget(self.flatSpeed, 4, 1)
 
     # marker information
     groupBoxM = QGroupBox("Marker")

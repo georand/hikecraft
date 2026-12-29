@@ -349,6 +349,19 @@ class Tracks():
                                         nextMarker.ele - marker.ele,
                                         common.config.getValue("flatspeed"))
 
+  def updateHikingTimes(self):
+    # recompute the time of all the tracks, e.g. when the flat speed changes
+    speed = common.config.getValue("flatspeed")
+    for track in self.tracks.values():
+      prevMarker = None
+      for marker in track['markers']:
+        if prevMarker:
+          marker.time = getHikingTime(marker.dist,
+                                      marker.ele - prevMarker.ele, speed)
+        else:
+          marker.time = 0
+        prevMarker = marker
+
   def getTrackMetrics(self, trackID, marker=None):
     '''
     Calculate track total distance up to the given marker
@@ -426,11 +439,11 @@ class Tracks():
         trackIDs.append(trackID)
         self.selectTrack(trackID,False)
     if gpxTracks:
-      prevMarker = None
       for gpxTrack in gpxTracks:
         trackPoints = gpxTrack['trackPoints']
         if trackPoints:
           trackID = self.createTrack(trackName=gpxTrack['name'])
+          prevMarker = None
           for p in trackPoints:
             pos = self.scene.getXYFromLatLon([p['lat'], p['lon']])
             marker = self.addMarker(trackID, pos)
@@ -440,6 +453,9 @@ class Tracks():
               marker.time = getHikingTime(marker.dist,
                                           marker.ele - prevMarker.ele,
                                           common.config.getValue("flatspeed"))
+            else:
+              # first point: ignore the clock time read from the file
+              marker.dist, marker.time = 0, 0
             prevMarker = marker
           self.selectTrack(trackID,False)
           trackIDs.append(trackID)
