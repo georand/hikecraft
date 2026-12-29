@@ -93,9 +93,19 @@ class MainWindow(QMainWindow):
 
   @Slot()
   def onActionNew(self):
+    if self.changeMade and self.tracks.getTrackIds():
+      dlg = BaseDialog(TEXT_UNSAVE, ["Cancel", "Don\'t Save", "Save"],
+                       default=2, parent=self)
+      if dlg.exec() != QDialog.Accepted:
+        return
+      if dlg.selectedButton == 2: # Save
+        self.saveTracks(self.openedFile)
+        if self.changeMade: # save canceled or failed -> keep the tracks
+          return
     for key in self.tracks.getTrackIds()[:]:
       self.onTrackDelete(key, False)
       self.openedFile = None
+    self.changeMade = False # nothing left to save
 
   @Slot()
   def onActionOpen(self):
@@ -316,8 +326,8 @@ class MainWindow(QMainWindow):
 
   @Slot()
   def onMarkerInsert(self, item):
-    self.changeMade = True
     if not self.tracks.isPoint(item.trackID):
+      self.changeMade = True
       selectMarker = self.tracks.insertMarker(item)
       self.onSelectItem(selectMarker)
 
@@ -363,8 +373,9 @@ class MainWindow(QMainWindow):
 
   @Slot()
   def onTrackRename(self, trackID, name):
-    self.changeMade = True
-    self.tracks.renameTrack(trackID, name)
+    if name != self.tracks.getName(trackID):
+      self.changeMade = True
+      self.tracks.renameTrack(trackID, name)
 
   @Slot()
   def onTrackSelected(self, trackID):
@@ -378,11 +389,17 @@ class MainWindow(QMainWindow):
 
   @Slot()
   def onTrackReorder(self, trackIDList):
+    # points and tracks are saved separately: compare their order separately
+    order = sorted(self.tracks.getTrackIds(), key=self.tracks.isPoint)
+    newOrder = sorted(trackIDList, key=self.tracks.isPoint)
+    if newOrder != order:
+      self.changeMade = True
     self.tracks.reorderTracks(trackIDList)
 
   @Slot()
   def onTrackInvert(self, trackID):
-    self.changeMade = True
+    if not self.tracks.isPoint(trackID):
+      self.changeMade = True
     marker = self.tracks.invert(trackID)
     if marker:
       self.currentMarker = None
@@ -629,7 +646,10 @@ class MainWindow(QMainWindow):
         self.openedFile = Path(filePath)
       else:
         return
-    self.tracks.exportGPX(filePath, trackID)
+    saved = self.tracks.exportGPX(filePath, trackID)
+    if saved and trackID is None:
+      # all the tracks are saved
+      self.changeMade = False
 
   def exportTracksToPDF(self, filePath=None, trackID=None):
     """

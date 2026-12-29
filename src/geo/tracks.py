@@ -476,7 +476,9 @@ class Tracks():
     If trackID is None: all the tracks are saved
     If trackID is a signle ID or a list of ID,
       export only the corresponding tracks
+    Return True if the file has been written
     """
+    saved = False
     gpxWayPoints, gpxTracks = [], []
     if trackID:
       if isinstance(trackID, list):
@@ -507,7 +509,9 @@ class Tracks():
                                     'dist':pt.dist})
         gpxTracks.append(tr)
 
-      writeGPX(filePath, gpxWayPoints, gpxTracks)
+      saved = writeGPX(filePath, gpxWayPoints, gpxTracks)
+
+    return saved
 
   def getNearbyMarker(self, item):
     if isinstance(item, MarkerBase):

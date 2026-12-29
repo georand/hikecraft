@@ -215,8 +215,10 @@ class TreeView(QTreeView):
     else:
       event.ignore()
 
-  def dropEvent(self, event):
-    super().dropEvent(event)
+  def startDrag(self, supportedActions):
+    super().startDrag(supportedActions)
+    # the drag is over and the moved item removed from its previous position
+    self.mainWindow.trackReorder.emit(self.getItemValueList())
 
   def keyPressEvent(self, event):
     if event.key() == Qt.Key_Delete:
