@@ -169,7 +169,7 @@ if __name__ == '__main__':
   if not common.config.getValue('cacheDir'):
     common.config.setValue('cacheDir', common.cacheDir)
   else:
-    common.dataDir = Path(common.config.getValue('cacheDir'))
+    common.cacheDir = Path(common.config.getValue('cacheDir'))
 
   if args.debug:
     common.debug = True

@@ -246,6 +246,19 @@ class Settings(QDialog):
       self.page[s] = widget
       self.dialogLayout.addWidget(widget)
 
+    page = self.page['LocalStorage']
+    self.dataDir = TextEdit(readOnly=True)
+    self.cacheDir = TextEdit(readOnly=True)
+    self.openLastFile = QCheckBox("Reopen the last file at startup")
+    layout = page.layout()
+    layout.setVerticalSpacing(5)
+    layout.addWidget(QLabel("Data directory:"), 0, 0)
+    layout.addWidget(self.dataDir, 1, 0)
+    layout.addWidget(QLabel("Cache directory:"), 2, 0)
+    layout.addWidget(self.cacheDir, 3, 0)
+    layout.addWidget(self.openLastFile, 4, 0)
+    layout.setRowStretch(5, 2)
+
     page = self.page['Appearance']
     self.selectedTrackColor = QLineEdit()
     self.unselectedTrackColor = QLineEdit()
@@ -445,6 +458,13 @@ class Settings(QDialog):
 
     config = common.config
 
+    # LocalStorage
+    for field, path in ((self.dataDir, common.dataDir),
+                        (self.cacheDir, common.cacheDir)):
+      field.setText(str(path))
+      field.setToolTip(str(path))
+    self.openLastFile.setChecked(config.getValue('openLastFileOnStart'))
+
     # Appearance
     self.selectedTrackColor.setText(
       config.getValue('selectedTrackColor'))
@@ -489,6 +509,9 @@ class Settings(QDialog):
   def storeValues(self):
 
     config = common.config
+
+    # LocalStorage
+    config.setValue('openLastFileOnStart', self.openLastFile.isChecked())
 
     # Appearance
     config.setValue('selectedTrackColor',

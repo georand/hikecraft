@@ -104,7 +104,7 @@ class MainWindow(QMainWindow):
           return
     for key in self.tracks.getTrackIds()[:]:
       self.onTrackDelete(key, False)
-      self.openedFile = None
+    self.openedFile = None
     self.changeMade = False # nothing left to save
 
   @Slot()
@@ -174,7 +174,6 @@ class MainWindow(QMainWindow):
   @Slot()
   def onHelp(self):
     file  = common.appDir / RESOURCE_DIR / HELP_FILE
-    print (file, file.as_uri())
     self.webView.load(file.as_uri())
     self.webView.setWindowTitle("Help")
     screen = QApplication.primaryScreen()
@@ -240,11 +239,11 @@ class MainWindow(QMainWindow):
 
   @Slot()
   def onFinalizeInitialization(self):
-    # load the file passed through argument
+    # load the file passed through argument, or else the last opened file
     if ( not self.initialFile
-         and common.config.getValue('loadRecentFileAtStartup')
-         and common.config.getValue('recentfile') ):
-      self.initialFile = common.config.getValue('recentfile')
+         and common.config.getValue('openLastFileOnStart') ):
+      # not getValue(), which would split a path containing a comma
+      self.initialFile = common.config.get('LocalStorage', 'recentFile')
 
     if self.initialFile:
       path = Path(self.initialFile)
@@ -619,15 +618,18 @@ class MainWindow(QMainWindow):
     QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
 
     trackIDList = self.tracks.importGPX(filePath)
-    if trackIDList:
-      for trackID in trackIDList:
-        self.treeView.appendItem(trackID)
+    if not trackIDList: # unreadable or empty file
+      QApplication.restoreOverrideCursor()
+      return
+    for trackID in trackIDList:
+      self.treeView.appendItem(trackID)
 
     self.onTrackSelected(trackID)
     self.mapView.displayTrack(trackIDList, False)
 
-    self.openedFile = Path(filePath)
-    self.previousDir = Path(filePath).parent
+    # absolute path, to be found again whatever the startup directory
+    self.openedFile = Path(filePath).resolve()
+    self.previousDir = self.openedFile.parent
 
     QApplication.restoreOverrideCursor()
 
@@ -643,13 +645,13 @@ class MainWindow(QMainWindow):
               options=QFileDialog.DontConfirmOverwrite)
       if rsl[0]:
         filePath = rsl[0]
-        self.openedFile = Path(filePath)
       else:
         return
     saved = self.tracks.exportGPX(filePath, trackID)
     if saved and trackID is None:
       # all the tracks are saved
       self.changeMade = False
+      self.openedFile = Path(filePath).resolve()
 
   def exportTracksToPDF(self, filePath=None, trackID=None):
     """

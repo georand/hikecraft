@@ -17,13 +17,16 @@ from settings import *
 
 class Config(ConfigParser):
   def __init__(self, configDir, configFile):
-    super().__init__()
+    super().__init__(interpolation=None) # allow '%' in the file paths
 
     self.configPath = ospath_join(configDir,configFile)
     if (not self.checkConfigDir(configDir)
-        or not self.loadConfig(self.configPath)
-        or not self.check()):
+        or not self.loadConfig(self.configPath)):
       self.setFromDict(DEFAULT_CONFIG)
+      self.saveConfig(self.configPath)
+    elif not self.check():
+      # e.g. new keys after an update: keep the existing values
+      self.addMissingValues(DEFAULT_CONFIG)
       self.saveConfig(self.configPath)
 
   def getSections(self):
@@ -70,6 +73,14 @@ class Config(ConfigParser):
         self.add_section(section)
       for key, value in configDict[section].items():
         self[section][key] = str(value)
+
+  def addMissingValues(self, configDict: dict):
+    for section, values in configDict.items():
+      if not section in self.sections():
+        self.add_section(section)
+      for key, value in values.items():
+        if not key in self[section]:
+          self[section][key] = str(value)
 
   def check(self):
     for s, v in DEFAULT_CONFIG.items():

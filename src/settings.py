@@ -32,8 +32,8 @@ DEFAULT_CONFIG = {
     'geometry':                "200, 50, 1400, 950",
     'mapSize':                 "1200, 700",
     'zoom':                    13, #15,
-    'loadRecentFileAtStartup': False,
     'askSaveOnExit':           True,
+    'openLastFileOnStart':     True,
   },
   'Map':{
     'mapSource': "otm",
