@@ -41,7 +41,7 @@ class Download(QRunnable):
     self.callback(self.tile, 499)
 
   def run(self):
-    self.tile['state'] = 'running'
+    self.tile['state'] = TileState.RUNNING
 
     if self.cache.check(self.tile['fileName']):
       # use cache for this tile
