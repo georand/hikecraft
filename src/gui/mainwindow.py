@@ -110,7 +110,7 @@ class MainWindow(QMainWindow):
           return
     for key in self.tracks.getTrackIds()[:]:
       self.onTrackDelete(key, False)
-    self.openedFile = None
+    self.setOpenedFile(None)
     self.changeMade = False # nothing left to save
 
   @Slot()
@@ -461,7 +461,7 @@ class MainWindow(QMainWindow):
 
   def initialize(self):
 
-    self.setWindowTitle("HikeCraft")
+    self.setWindowTitle(APP_NAME)
 
     # position and resize the window app as the last time
     g = self.getConfigValue('geometry')
@@ -634,6 +634,13 @@ class MainWindow(QMainWindow):
   def getCenterLatLon(self):
     return self.mapView.scene().getVisibleSceneLatLonCenter()
 
+  def setOpenedFile(self, filePath):
+    # filePath: absolute path, or None if there is no opened file
+    self.openedFile = filePath
+    # display the file name in the title bar
+    self.setWindowTitle(f"{APP_NAME} - {filePath.name}" if filePath
+                        else APP_NAME)
+
   def loadFile(self, filePath):
     """
     Return True if the file has been loaded
@@ -651,7 +658,7 @@ class MainWindow(QMainWindow):
     self.mapView.displayTrack(trackIDList, False)
 
     # absolute path, to be found again whatever the startup directory
-    self.openedFile = Path(filePath).resolve()
+    self.setOpenedFile(Path(filePath).resolve())
     self.previousDir = self.openedFile.parent
 
     QApplication.restoreOverrideCursor()
@@ -675,7 +682,7 @@ class MainWindow(QMainWindow):
     if saved and trackID is None:
       # all the tracks are saved
       self.changeMade = False
-      self.openedFile = Path(filePath).resolve()
+      self.setOpenedFile(Path(filePath).resolve())
 
   def exportTracksToPDF(self, filePath=None, trackID=None):
     """
