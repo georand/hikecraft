@@ -8,7 +8,7 @@
 
 APP_NAME = "HikeCraft"
 APP_NAME_LOW = "hikecraft"
-APP_VER    = "0.9"
+APP_VER    = "1.0"
 APP_AUTHOR = "georand"
 
 #####################################################################
@@ -113,7 +113,7 @@ EXAMPLE_FILE = "example.gpx"
 
 ###########################################################################
 
-TEXT_ABOUT = """<center><p><b>     HikeCraft     </b></p><p>  souce code available at
+TEXT_ABOUT = f"""<center><p><b>     {APP_NAME} {APP_VER}     </b></p><p>  souce code available at
 <br> <a href='https://github.com/georand'> Georand</a> </p></center>
 """
 TEXT_JOIN_TRACK = "Join the two tracks?"
