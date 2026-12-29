@@ -131,11 +131,12 @@ class MapScene(QGraphicsScene):
     elif errorStatus is None:
 #      self.update(self.visibleTileRect[tileID])
       self.update(self.sceneRect())
-    else:
-      # download error, or download aborted (499) by a previous
-      # initialization while the tile is visible again
+    elif errorStatus == 499:
+      # download aborted by a previous initialization
+      # while the tile is visible again
       common.logger.info(f"retry downloading map tile {tileID}")
       self.mapTiles.downloadTile(tileID)
+    # the other errors are handled by mapTiles
 
   def translateRect(self, delta):
     rect = QRectF(self.sceneRect().x() + delta.x(),

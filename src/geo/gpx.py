@@ -33,27 +33,27 @@ def readGPX(filePath):
       raise Exception()
     tree = ET.ElementTree(file=filePath)
     root = tree.getroot()
-  except:
+
+    for i, child in enumerate(root):
+      if 'wpt' in child.tag :
+        # GPX waypoint tag
+        pt=readDataElement(child)
+        wayPoints.append(pt)
+      elif 'trk' in child.tag or 'rte' in child.tag:
+        # GPX trackpoint tag
+        name = 'trk'+str(i)
+        for data in child:
+          if 'name' in data.tag :
+            name = data.text
+        tracks.append({'name':name, 'filePath':filePath, 'trackPoints':[]})
+        for j, trackPt in enumerate(child.findall(".//*[@lat][@lon]")):
+          pt=readDataElement(trackPt)
+          if not pt['time']:
+            time = 0
+          tracks[-1]['trackPoints'].append(pt)
+  except Exception: # missing file, not an XML file, invalid values...
     common.logger.warning(f'unable to read gpx file "{filePath}"')
     return None, None
-
-  for i, child in enumerate(root):
-    if 'wpt' in child.tag :
-      # GPX waypoint tag
-      pt=readDataElement(child)
-      wayPoints.append(pt)
-    elif 'trk' in child.tag or 'rte' in child.tag:
-      # GPX trackpoint tag
-      name = 'trk'+str(i)
-      for data in child:
-        if 'name' in data.tag :
-          name = data.text
-      tracks.append({'name':name, 'filePath':filePath, 'trackPoints':[]})
-      for j, trackPt in enumerate(child.findall(".//*[@lat][@lon]")):
-        pt=readDataElement(trackPt)
-        if not pt['time']:
-          time = 0
-        tracks[-1]['trackPoints'].append(pt)
 
   return wayPoints, tracks
 
@@ -95,6 +95,8 @@ def readDataElement(xmlEl):
   time = 0
   lon=float(xmlEl.get('lon'))
   lat=float(xmlEl.get('lat'))
+  if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+    raise ValueError('invalid coordinates')
   for data in xmlEl:
     if 'name' in data.tag :
       # tag name

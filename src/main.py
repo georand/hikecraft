@@ -24,14 +24,15 @@ from utils.config import Config
 from gui.mainwindow import MainWindow
 
 def isPyinstaller() -> bool:
-    return getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS")
+    return getattr(sys, "frozen", False)
 
 def initialSettings():
 
   if isPyinstaller():
-    common.appDir = Path(sys.argv[0]).resolve().parent.expanduser()
+    # the directories res and example are provided next to the executable
+    common.appDir = Path(sys.executable).resolve().parent
   else:
-    common.appDir = Path(sys.argv[0]).resolve().parent.parent.expanduser()
+    common.appDir = Path(__file__).resolve().parent.parent
 
   common.dataDir = Path(QStandardPaths.writableLocation(
     QStandardPaths.StandardLocation.AppDataLocation)).expanduser() / APP_NAME_LOW
@@ -48,12 +49,17 @@ def initialSettings():
   firstTime =  not (common.configDir / CONFIG_FILE).exists()
 
   # copy example file to data dir
+  exampleFile = None
   if firstTime:
     src = common.appDir / EXAMPLE_DIR / EXAMPLE_FILE
     dest = common.dataDir / EXAMPLE_FILE
-    sh_copy(src, dest)
+    try:
+      sh_copy(src, dest)
+      exampleFile = dest
+    except OSError:
+      pass # no example: start with the map only
 
-  return firstTime
+  return exampleFile
 
 
 def checkConfig(config):
@@ -146,20 +152,15 @@ class Application(QApplication):
     self.setStyleSheet('')
     self.setStyleSheet(styleSheet)
 
-if __name__ == '__main__':
+def main():
 
   args = parseArguments()
 
-  firstTime = initialSettings()
+  exampleFile = initialSettings()
 
   common.config = Config(common.configDir,CONFIG_FILE)
 
   checkConfig(common.config)
-
-  filePath = args.filePath
-
-  if filePath is None and firstTime:
-    filePath = common.dataDir / EXAMPLE_FILE
 
   if not common.config.getValue('dataDir'):
     common.config.setValue('dataDir', common.dataDir)
@@ -183,10 +184,13 @@ if __name__ == '__main__':
 
   app = Application()
 
-  app.mainWindow = MainWindow(filePath)
+  app.mainWindow = MainWindow(args.filePath, exampleFile)
 
   app.mainWindow.initialize()
 
   r = app.exec()
 
   sys.exit(r)
+
+if __name__ == '__main__':
+  main()

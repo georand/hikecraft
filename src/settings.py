@@ -52,6 +52,8 @@ DEFAULT_CONFIG = {
 MAP_SOURCES = {
   'otm': {
     'name': "OpenTopoMap",
+    'attribution': "Map data © OpenStreetMap contributors, SRTM | "
+                   "Map style © OpenTopoMap (CC-BY-SA)",
     'url': r'https://tile.opentopomap.org/{}/{}/{}.png',
     'fileName': '{}_{}_{}_{}.png',
     'minZoom': 1,
@@ -59,6 +61,7 @@ MAP_SOURCES = {
     'resolution': 256},
   'osm': {
     'name': "OpenStreetMap",
+    'attribution': "© OpenStreetMap contributors",
     'url': r'https://tile.openstreetmap.org/{}/{}/{}.png',
     'fileName': '{}_{}_{}_{}.png',
     'minZoom': 1,
@@ -85,6 +88,9 @@ MAX_DEM_TILES = 10
 MAX_DOWNLOAD_THREADS = 16
 DOWNLOAD_TIMEOUT = (5, 10) # (connect_timeout, read_timeout) in second
 DOWNLOAD_CHUNK_SIZE = 4 * 1024 # in bytes
+PERMANENT_ERRORS = (401, 403, 404) # HTTP errors, no automatic retry
+RETRY_DELAYS = (2, 4, 8) # delays before the automatic retries in second
+RETRY_COOLDOWN = 60 # delay in second before a new request, after the last retry
 
 MIN_ELEVATION = -10000
 MAX_ELEVATION = 10000
@@ -111,5 +117,8 @@ TEXT_JOIN_TRACK = "Join the two tracks?"
 TEXT_DELETE_TRACK = "Delete track?"
 TEXT_BAD_CONFIG = r'Bad configuration file.<BR>no entry for "{}"'
 TEXT_GOTO = "Enter the longitude, latitude coordinates<BR>in WGS84 decimal degree (ex: 48.85, 2.34)"
+TEXT_BAD_FILE = '"{}"<BR>is not a valid GPX file.'
+TEXT_NO_HELP = """The help file is not available.<BR>Please visit the project page:<BR>
+<a href='https://github.com/georand/hikecraft'>https://github.com/georand/hikecraft</a>"""
 TEXT_UNSAVE = "<b>Do you want to save the changes you made?<b>"
 TEXT_BOOKLET_TITLE = " Printing booklet to PDF File"

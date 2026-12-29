@@ -14,7 +14,7 @@ from PySide6.QtGui import (QImage, QPixmap)
 
 from utils import common
 from settings import *
-from utils.download import Download, Cache, TileState
+from utils.download import Download, Cache, TileState, Failures
 from geo.geotools import getLatLonFromMapTileId
 
 class MapDownload(Download):
@@ -34,6 +34,7 @@ class MapTiles(QObject):
     self.threadPool.setMaxThreadCount(MAX_DOWNLOAD_THREADS)
     self.stopEvent = threading.Event()
     self.downloadDone.connect(self.receiveTile)
+    self.failures = Failures(self.downloadTile)
 
   def downloadTile(self, tileID):
     if len(self.tiles) > MAX_MAP_TILES:
@@ -53,6 +54,12 @@ class MapTiles(QObject):
       return
     elif  self.tiles[tileID]['state'] in (TileState.QUEUED, TileState.RUNNING):
       # tile already beeing downloaded
+      return
+
+    status = self.failures.getBlockingStatus(tileID)
+    if status:
+      # do not insist after a failure
+      self.tileReceived.emit(tileID, status)
       return
 
     mapSource = MAP_SOURCES[common.config.getValue('mapSource')]
@@ -83,9 +90,15 @@ class MapTiles(QObject):
       else:
         self.cache.removeData(tile['fileName'])
         errorStatus = 520
-    elif errorStatus != 499: # log the failures (an abort is not one)
-      common.logger.warning("HTTP error {}, while downloading map tile {}".format(
-        errorStatus, tile['tileID']))
+
+    if not errorStatus:
+      self.failures.remove(tile['tileID'])
+    elif errorStatus != 499: # an abort is not a failure
+      log = ( common.logger.error if errorStatus in PERMANENT_ERRORS
+              else common.logger.warning )
+      log("HTTP error {}, while downloading map tile {} ({})".format(
+        errorStatus, tile['tileID'], tile['url']))
+      self.failures.add(tile['tileID'], errorStatus)
 
     tile['state'] = TileState.EMPTY if errorStatus else TileState.LOADED
     self.tileReceived.emit(tile['tileID'], errorStatus)
@@ -100,6 +113,7 @@ class MapTiles(QObject):
 
   def stopDownloads(self, waitForFinish=False):
     self.clearPendingDownloads()
+    self.failures.clear(onlyWaiting=True)
     # stop all the running tasks
     self.stopEvent.set()
     if waitForFinish:
@@ -116,6 +130,7 @@ class MapTiles(QObject):
       self.stopDownloads(waitForFinish=True)
       self.tileAccess=[]
       self.tiles = {}
+      self.failures.clear()
     else:
       # keep only 20% of the most recently accessed tiles
       for _ in range(int(MAX_MAP_TILES * 0.8)):
@@ -145,6 +160,9 @@ class MapTiles(QObject):
 
   def getTileResolution(self):
     return MAP_SOURCES[common.config.getValue('mapSource')]['resolution']
+
+  def getAttribution(self):
+    return MAP_SOURCES[common.config.getValue('mapSource')]['attribution']
 
   def getMinZoom(self):
     return MAP_SOURCES[common.config.getValue('mapSource')]['minZoom']

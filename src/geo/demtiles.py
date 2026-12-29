@@ -25,7 +25,7 @@ from PySide6.QtCore import (QObject, Signal, Slot,
 
 from utils import common
 from settings import *
-from utils.download import Download, Cache, TileState
+from utils.download import Download, Cache, TileState, Failures
 
 class DemDownload(Download):
   def __init__(self, tile, callback, stopEvent, auth = (None, None)):
@@ -46,6 +46,8 @@ class DemTiles(QObject):
     self.threadPool.setMaxThreadCount(MAX_DOWNLOAD_THREADS)
     self.stopEvent = threading.Event()
     self.downloadDone.connect(self.receiveTile)
+    self.failures = Failures(self.downloadTile)
+    self.authFailed = False # wrong credentials, wait for new ones
 
   def downloadTile(self, latLon):
     if len(self.tiles) > MAX_MAP_TILES:
@@ -67,6 +69,15 @@ class DemTiles(QObject):
       return
     elif  self.tiles[tileID]['state'] in (TileState.QUEUED, TileState.RUNNING):
       # tile already beeing downloaded
+      return
+
+    status = self.failures.getBlockingStatus(tileID)
+    if ( not status and (self.authFailed or self.getAuth()[0] is None)
+         and not self.checkTileInCache(latLon) ):
+      status = 401 # no request without valid credentials
+    if status:
+      # do not insist after a failure
+      self.tileReceived.emit(tileID, status)
       return
 
     tileName = '{}{:02d}{}{:03d}'.format(
@@ -100,12 +111,35 @@ class DemTiles(QObject):
       except (BadZipFile, KeyError, OSError, TypeError):
         self.cache.removeData(tile['fileName'])
         errorStatus = 520
-    elif errorStatus != 499: # log the failures (an abort is not one)
-      common.logger.warning("HTTP error {}, while downloading DEM tile {}".format(
-        errorStatus, tile['tileID']))
 
     tile['state'] = TileState.EMPTY if errorStatus else TileState.LOADED
+    if not errorStatus:
+      self.failures.remove(tile['tileID'])
+    elif errorStatus == 401:
+      # not related to the tile: stop all the downloads
+      if not self.authFailed: # log only once
+        self.logFailure(common.logger.error, tile, errorStatus)
+        self.authFailed = True
+        self.abortRunningDownloads()
+    elif errorStatus != 499: # an abort is not a failure
+      self.logFailure(common.logger.error if errorStatus in PERMANENT_ERRORS
+                      else common.logger.warning, tile, errorStatus)
+      self.failures.add(tile['tileID'], errorStatus)
+
     self.tileReceived.emit(tile['tileID'], errorStatus)
+
+  def logFailure(self, log, tile, errorStatus):
+    log("HTTP error {}, while downloading DEM tile {} ({})".format(
+      errorStatus, tile['tileID'], tile['url']))
+
+  def onAuthChanged(self):
+    # the credentials have changed: forget the previous failures
+    self.stopDownloads()
+    self.authFailed = False
+    self.failures.clear()
+    # late results are ignored for the removed tiles
+    self.tiles = {k:t for k, t in self.tiles.items() if t['data'] is not None}
+    self.tileAccess = [k for k in self.tileAccess if k in self.tiles]
 
   def clearPendingDownloads(self):
     # remove all the waiting tasks
@@ -117,10 +151,13 @@ class DemTiles(QObject):
 
   def stopDownloads(self, waitForFinish=False):
     self.clearPendingDownloads()
-    # stop all the running tasks
-    self.stopEvent.set()
+    self.failures.clear(onlyWaiting=True)
+    self.abortRunningDownloads()
     if waitForFinish:
       self.waitforAllDownloadToFinish()
+
+  def abortRunningDownloads(self):
+    self.stopEvent.set()
     # new event for the next batch, old tasks keep the set one
     self.stopEvent = threading.Event()
 
@@ -133,6 +170,7 @@ class DemTiles(QObject):
       self.stopDownloads(waitForFinish=True)
       self.tileAccess=[]
       self.tiles = {}
+      self.failures.clear()
     else:
       # keep only 20% of the most recently accessed tiles
       for _ in range(int(MAX_MAP_TILES * 0.8)):
@@ -144,9 +182,9 @@ class DemTiles(QObject):
     data = common.config.getValue('demAuth')
     if data:
       auth = tuple(b64decode(data).decode('ascii').split(':', 1))
-    else:
-      auth = (None, None)
-    return auth
+      if all(auth): # else the fields have been left empty
+        return auth
+    return (None, None)
 
   def checkAuth(self, auth = None):
     '''

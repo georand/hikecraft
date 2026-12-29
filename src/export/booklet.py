@@ -38,6 +38,10 @@ class BookletDialog(QDialog):
     layout.addWidget(buttonBox)
     self.setLayout(layout)
 
+    # give another chance to the tiles that recently failed
+    mapTiles.failures.clear(onlyTemporary=True)
+    demTiles.failures.clear(onlyTemporary=True)
+
     self.booklet = Booklet(mapTiles, demTiles, tracks)
     self.booklet.initBooklet(filename, selectedTrackIds)
     self.booklet.finished.connect(self.accept)
@@ -73,6 +77,7 @@ class Booklet(QThread):
     self.demTiles.tileReceived.connect(self.onNewDemTile)
     self.tracks = tracks
 
+    self.tilesToBeDownloaded = []
     self.selectedTrackIds = None
     self.abort = False
 
@@ -240,16 +245,19 @@ class Booklet(QThread):
         return
 
   def onNewMapTile(self, tileID, errorStatus):
-    if errorStatus is None and tileID in self.tilesToBeDownloaded:
-      self.tilesToBeDownloaded.remove(tileID)
-    else:
-      self.mapTiles.downloadTile(tileID)
+    self.onNewTile(self.mapTiles, tileID, errorStatus)
 
   def onNewDemTile(self, tileID, errorStatus):
-    if errorStatus is None and tileID in self.tilesToBeDownloaded:
+    self.onNewTile(self.demTiles, tileID, errorStatus)
+
+  def onNewTile(self, tiles, tileID, errorStatus):
+    if tileID not in self.tilesToBeDownloaded:
+      return
+    if errorStatus == 499: # download aborted
+      tiles.downloadTile(tileID)
+    elif errorStatus is None or not tiles.failures.willRetry(tileID):
+      # tile received, or skipped after a definitive failure
       self.tilesToBeDownloaded.remove(tileID)
-    else:
-      self.demTiles.downloadTile(tileID)
 
   def paintMap(self, markers, distMarkers, bbox):
     tileDim = self.mapTiles.getTileResolution()
@@ -257,6 +265,7 @@ class Booklet(QThread):
     # the pixmap (to be cropped) on which the tile will bepainted
     pixmap = QPixmap((self.BRTile[0] - self.TLTile[0]) * tileDim,
                      (self.BRTile[1] - self.TLTile[1]) * tileDim)
+    pixmap.fill(Qt.white) # the missing tiles are left blank
     pixPainter = QPainter(pixmap)
 
     # paint the tiles
@@ -311,7 +320,22 @@ class Booklet(QThread):
                          pixmap.rect().width()  - 1*delta[0],
                          pixmap.rect().height() - 1*delta[1])
     self.painter.drawPixmap(QPoint(bbox.x(),bbox.y()),pixmap, pixmapRect)
+    self.paintAttribution(bbox)
     self.paintFrame(bbox)
+
+  def paintAttribution(self, bbox):
+    # map source credits in the bottom left corner
+    text = self.mapTiles.getAttribution()
+    font = QFont()
+    font.setPointSize(7)
+    self.painter.setFont(font)
+    rect = self.painter.fontMetrics().boundingRect(text)
+    rect = QRect(0, 0, rect.width() + 12, rect.height() + 6)
+    rect.moveBottomLeft(QPoint(bbox.left() + 2, bbox.bottom() - 2))
+    self.painter.fillRect(rect, QColor(255, 255, 255, 180))
+    self.painter.setPen(QColor(0, 0, 0))
+    self.painter.drawText(rect, Qt.AlignCenter, text)
+    self.painter.setFont(self.font)
 
   def paintTitle(self, data, bbox):
     font = QFont()

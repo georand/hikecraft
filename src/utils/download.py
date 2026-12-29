@@ -11,8 +11,9 @@ import requests
 from requests.exceptions import ChunkedEncodingError, ConnectionError
 from base64 import b64encode, b64decode
 from enum import Enum, auto
+from time import monotonic
 
-from PySide6.QtCore import QObject, QRunnable, QStandardPaths
+from PySide6.QtCore import QObject, QRunnable, QStandardPaths, QTimer
 
 from utils import common
 from settings import *
@@ -23,6 +24,60 @@ class TileState(Enum):
     QUEUED = auto()
     RUNNING = auto()
     LOADED = auto()
+
+class Failures():
+  '''
+  Remember the failed downloads, to limit the requests sent to the servers:
+  - permanent errors: no more request
+  - other errors: some delayed retries, then no request during a cooldown
+  '''
+  def __init__(self, retry):
+    self.retry = retry # function called with the tileID to download it again
+    self.tiles = {}
+
+  def add(self, tileID, status):
+    failure = {'status':status, 'count':0, 'waiting':False, 'until':None}
+    if status not in PERMANENT_ERRORS:
+      previous = self.tiles.get(tileID)
+      # start again from the first retry once the cooldown is over
+      if previous and previous['waiting']:
+        failure['count'] = previous['count']
+      if failure['count'] < len(RETRY_DELAYS):
+        delay = RETRY_DELAYS[failure['count']]
+        failure['count'] += 1
+        failure['waiting'] = True
+        QTimer.singleShot(delay*1000, lambda: self._onRetry(tileID, failure))
+      else:
+        failure['until'] = monotonic() + RETRY_COOLDOWN
+    failure['blocked'] = True
+    self.tiles[tileID] = failure
+
+  def _onRetry(self, tileID, failure):
+    # ignore the retries canceled or replaced in the meantime
+    if self.tiles.get(tileID) is failure:
+      failure['blocked'] = False
+      self.retry(tileID)
+
+  def remove(self, tileID):
+    self.tiles.pop(tileID, None)
+
+  def clear(self, onlyWaiting=False, onlyTemporary=False):
+    self.tiles = {k:f for k, f in self.tiles.items()
+                  if (onlyWaiting and not f['waiting'])
+                  or (onlyTemporary and f['status'] in PERMANENT_ERRORS)}
+
+  def getBlockingStatus(self, tileID):
+    # return the error if the tile must not be requested now, or else None
+    failure = self.tiles.get(tileID)
+    if not failure or not failure['blocked']:
+      return None
+    if failure['until'] is not None and monotonic() >= failure['until']:
+      return None
+    return failure['status']
+
+  def willRetry(self, tileID):
+    failure = self.tiles.get(tileID)
+    return failure is not None and failure['waiting']
 
 class Download(QRunnable):
   def __init__(self, tile, callback, stopEvent, auth = (None, None)):

@@ -414,6 +414,14 @@ class Tracks():
 
     return data
 
+  def requestMissingElevations(self):
+    # request the DEM tiles of the markers whose elevation is unknown
+    tileIDs = { (math_floor(m.latLon[0]), math_floor(m.latLon[1]))
+                for track in self.tracks.values() for m in track['markers']
+                if m.ele == MIN_ELEVATION }
+    for tileID in tileIDs:
+      self.demTiles.downloadTile(tileID)
+
   def updateElevationWithNewDemTile(self, tileID):
     for key, track in self.tracks.items():
       marker = None

@@ -4,6 +4,7 @@
  author: georand
  date: 2025
 """
+from html import escape as html_escape
 from pathlib import Path
 
 from PySide6.QtWidgets import (QApplication, QMainWindow, QMenuBar, QMenu,
@@ -51,9 +52,14 @@ class MainWindow(QMainWindow):
   trackJoin= Signal(object, object)
   flatSpeedChanged = Signal(float)
 
-  def __init__(self, filePath, parent=None):
+  def __init__(self, filePath, exampleFile=None, parent=None):
+    """
+    filePath: file given as argument
+    exampleFile: file to load at the first start, if there is no argument
+    """
     super().__init__(parent)
-    self.initialFile = filePath
+    self.argumentFile = filePath
+    self.initialFile = exampleFile
 
     self.tracks = Tracks()
     self.currentMarker = None
@@ -174,6 +180,11 @@ class MainWindow(QMainWindow):
   @Slot()
   def onHelp(self):
     file  = common.appDir / RESOURCE_DIR / HELP_FILE
+    try:
+      file.open('rb').close()
+    except OSError: # missing or unreadable file
+      MessageBoxWithOk(TEXT_NO_HELP, parent=self).exec()
+      return
     self.webView.load(file.as_uri())
     self.webView.setWindowTitle("Help")
     screen = QApplication.primaryScreen()
@@ -230,6 +241,9 @@ class MainWindow(QMainWindow):
     if key == Qt.Key_Escape:
       pass
     if key == Qt.Key_F5: # reload the missing tiles and redraw the map scene
+      self.mapTiles.failures.clear()
+      self.demTiles.failures.clear()
+      self.tracks.requestMissingElevations()
       self.mapView.scene().getSceneTiles()
       self.mapView.scene().update()
     elif event.key() == Qt.Key_Tab and event.modifiers() == Qt.ControlModifier:
@@ -240,16 +254,22 @@ class MainWindow(QMainWindow):
   @Slot()
   def onFinalizeInitialization(self):
     # load the file passed through argument, or else the last opened file
-    if ( not self.initialFile
-         and common.config.getValue('openLastFileOnStart') ):
-      # not getValue(), which would split a path containing a comma
-      self.initialFile = common.config.get('LocalStorage', 'recentFile')
+    if self.argumentFile is not None:
+      if not self.loadFile(self.argumentFile):
+        # discard the argument and start with the map only
+        text = TEXT_BAD_FILE.format(html_escape(str(self.argumentFile)))
+        MessageBoxWithOk(text, parent=self).exec()
+    else:
+      if ( not self.initialFile
+           and common.config.getValue('openLastFileOnStart') ):
+        # not getValue(), which would split a path containing a comma
+        self.initialFile = common.config.get('LocalStorage', 'recentFile')
 
-    if self.initialFile:
-      path = Path(self.initialFile)
-      if  path.exists():
-        self.loadFile(path)
-        self.initialFile = None
+      if self.initialFile:
+        path = Path(self.initialFile)
+        if  path.exists():
+          self.loadFile(path)
+          self.initialFile = None
 
     # set the DEM credentials
     if not self.getConfigValue('demAuth'):
@@ -265,8 +285,9 @@ class MainWindow(QMainWindow):
       self.tracks.updateElevationWithNewDemTile(tileID)
       if self.currentMarker:
         self.profileView.updateProfile(self.currentMarker)
-    else:
+    elif errorStatus == 499: # download aborted
       self.demTiles.downloadTile(tileID)
+    # the other errors are handled by demTiles
 
   @Slot()
   def onSelectItem(self, item):
@@ -614,12 +635,15 @@ class MainWindow(QMainWindow):
     return self.mapView.scene().getVisibleSceneLatLonCenter()
 
   def loadFile(self, filePath):
+    """
+    Return True if the file has been loaded
+    """
     QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
 
     trackIDList = self.tracks.importGPX(filePath)
     if not trackIDList: # unreadable or empty file
       QApplication.restoreOverrideCursor()
-      return
+      return False
     for trackID in trackIDList:
       self.treeView.appendItem(trackID)
 
@@ -631,6 +655,7 @@ class MainWindow(QMainWindow):
     self.previousDir = self.openedFile.parent
 
     QApplication.restoreOverrideCursor()
+    return True
 
   def saveTracks(self, filePath=None, trackID=None):
     """
@@ -687,6 +712,7 @@ class MainWindow(QMainWindow):
   def editSettings(self, displayedPage= None):
     mapSource = self.getConfigValue('mapSource')
     demSource = self.getConfigValue('demSource')
+    demAuth = self.demTiles.getAuth()
     flatSpeed = self.getConfigValue('flatSpeed')
     dlg = Settings(displayedPage, parent=self)
     if dlg.exec(): # ok
@@ -695,9 +721,14 @@ class MainWindow(QMainWindow):
         # map source has changed -> flush and redraw
         self.mapTiles.flushTiles(True)
         self.mapView.scene().getSceneTiles()
+        self.mapView.updateAttribution()
       if self.getConfigValue('demSource') != demSource:
         # dem source has changed -> flush
         self.demTiles.flushTiles(True)
+      if self.demTiles.getAuth() != demAuth:
+        # new credentials -> restart the downloads
+        self.demTiles.onAuthChanged()
+        self.tracks.requestMissingElevations()
       if self.getConfigValue('flatSpeed') != flatSpeed:
         # flat speed has changed -> update the times and the profile
         self.profileView.setFlatSpeed(self.getConfigValue('flatSpeed'))

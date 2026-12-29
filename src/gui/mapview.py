@@ -60,6 +60,13 @@ class MapView(QGraphicsView):
     self.scaleLegendLabel.setStyleSheet(f"color:black;")
     self.scaleLegendLabel.setAttribute(Qt.WA_TransparentForMouseEvents)
 
+    self.attributionLabel = QLabel(parent=self)
+    self.attributionLabel.setStyleSheet(
+      "color:black; background-color:rgba(255,255,255,180);"
+      "font-size:8pt; padding:2px;")
+    self.attributionLabel.setAttribute(Qt.WA_TransparentForMouseEvents)
+    self.updateAttribution()
+
   def paintEvent(self, event):
     super().paintEvent(event)
 
@@ -130,6 +137,7 @@ class MapView(QGraphicsView):
     QGraphicsView.resizeEvent(self, event)
     self.scene().resizeRect(event.size())
     self.updateScaleLegend()
+    self.updateAttribution()
 
   def mousePressEvent(self, event):
     marker = self.getNearbyItem('MarkerBase')
@@ -464,6 +472,15 @@ class MapView(QGraphicsView):
     rect = self.scaleLegendLabel.rect()
     self.scaleLegendLabel.move(p2.x() - rect.width(),
                                p2.y() - rect.height() - 10)
+
+  def updateAttribution(self):
+    '''
+    display the map source credits in the bottom left corner
+    '''
+    self.attributionLabel.setText(self.mainWindow.mapTiles.getAttribution())
+    self.attributionLabel.adjustSize()
+    self.attributionLabel.move(
+      5, self.rect().height() - self.attributionLabel.height() - 5)
 
   def updateStatusBar(self):
     latLon = self.scene().getLatLonFromXY(self.getMouseScenePos())

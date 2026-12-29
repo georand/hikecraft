@@ -25,7 +25,11 @@
 
 ### Windows executable
 
-Download the `.exe` from the [Releases page](https://github.com/georand/hikecraft/releases) and run it. No Python or uv needed.
+1. Download the `.zip` file from the [Releases page](https://github.com/georand/hikecraft/releases).
+2. Extract the whole archive.
+3. Run `HikeCraft.exe`.
+
+Keep the `res` and `example` folders next to `HikeCraft.exe`: they contain the help page and the example hike. No Python or uv needed.
 
 ### From source
 
