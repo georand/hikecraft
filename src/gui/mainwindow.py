@@ -85,10 +85,6 @@ class MainWindow(QMainWindow):
     self.vSplitter.setSizes([self.vSplitter.size().height() - size, size])
 #    self.profileView.update()
 
-  @Slot()
-  def onActionUpdate(self):
-    self.update()
-
   @Slot(object)
   def OnUpdateStatusBarLatLonZoom(self, zoom, latLon):
     self.statusBarLat.setText(f'{latLon[0]:.5f}')
@@ -216,19 +212,17 @@ class MainWindow(QMainWindow):
     common.config.saveConfig()
 
     # stop downloads
-    self.mapTiles.stopDownloads(waitForFinish=True)
+    # (flush the map tiles, otherwise the aborted ones would be requested again)
+    self.mapTiles.flushTiles(True)
     self.demTiles.stopDownloads(waitForFinish=True)
 
   def keyPressEvent(self, event):
     key = event.key()
     if key == Qt.Key_Escape:
       pass
-    if key == Qt.Key_F5: # redraw  the map scene
+    if key == Qt.Key_F5: # reload the missing tiles and redraw the map scene
+      self.mapView.scene().getSceneTiles()
       self.mapView.scene().update()
-      self.mapView.resetCachedContent()
-      self.mapView.setFocus()
-      self.mapView.viewport().update()
-      self.update()
     elif event.key() == Qt.Key_Tab and event.modifiers() == Qt.ControlModifier:
       self.selectNextTrack()
     else:

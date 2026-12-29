@@ -58,7 +58,12 @@ class MapScene(QGraphicsScene):
                            -self.sceneRect().height()/2)
                    + offsetLatLon + shift )
     rect = QRectF(newTopLeft, self.sceneRect().size())
-    self.setSceneRect(rect)
+    if rect == self.sceneRect():
+      # sceneRectChanged will not be emitted: request the tiles explicitly
+      self.getSceneTiles()
+      self.update()
+    else:
+      self.setSceneRect(rect)
 
     # reposition the markers (the lines will move accordingly)
     for item in self.items():
@@ -126,11 +131,11 @@ class MapScene(QGraphicsScene):
     elif errorStatus is None:
 #      self.update(self.visibleTileRect[tileID])
       self.update(self.sceneRect())
-    elif errorStatus != 499:  # download error and not aborted (499)
+    else:
+      # download error, or download aborted (499) by a previous
+      # initialization while the tile is visible again
       common.logger.info(f"retry downloading map tile {tileID}")
       self.mapTiles.downloadTile(tileID)
-    else:
-      pass
 
   def translateRect(self, delta):
     rect = QRectF(self.sceneRect().x() + delta.x(),
