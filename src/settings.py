@@ -23,13 +23,14 @@ DEFAULT_CONFIG = {
     'unselectedTrackColor': "#FC7307",
     'selectedTrackColor':   "#236AB9",
     'trackWidth':           3,
-    'markerWidth':          10,
+    'markerWidth':          6,
   },
+  
   'StartValues':{
     'memorizePosition':        True,
-    'center':                  "44.8489, 5.49106", #"45.83267, 6.86518",
-    'geometry':                "140, 50, 1500, 960",
-    'mapSize':                 "150, 750",
+    'center':                  "45.83267, 6.86518",
+    'geometry':                "200, 50, 1400, 950",
+    'mapSize':                 "1200, 700",
     'zoom':                    13, #15,
     'loadRecentFileAtStartup': False,
     'askSaveOnExit':           True,
