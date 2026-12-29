@@ -5,9 +5,9 @@
  date: 2026
 """
 
-import math
+from math import floor as math_floor
 
-from PySide6.QtCore import (Qt, Signal, QThread, Slot, QPoint, QRect, QLine, )
+from PySide6.QtCore import (Qt, Signal, QObject, QTimer, Slot, QPoint, QRect, )
 from PySide6.QtGui import (QPdfWriter, QPageSize, QPageLayout,
                            QPainter, QColor, QPalette, QBrush, QPen, QFont,
                            QFontMetrics, QPolygon, QPixmap, QCursor)
@@ -33,7 +33,7 @@ class BookletDialog(QDialog):
     self.progressBar = QProgressBar()
     self.progressBar.setRange(0, 100)
     buttonBox = QDialogButtonBox(QDialogButtonBox.Cancel)
-    buttonBox.rejected.connect(self.cancelCompute)
+    buttonBox.rejected.connect(self.reject)
     layout.addWidget(self.progressBar)
     layout.addWidget(buttonBox)
     self.setLayout(layout)
@@ -49,42 +49,44 @@ class BookletDialog(QDialog):
 
   def exec(self):
     QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
-    self.booklet.start()
-    return super().exec()
-
-  def cancelCompute(self):
+    # start once the dialog is displayed
+    QTimer.singleShot(0, self.booklet.start)
+    result = super().exec()
+    # finished, or canceled by any mean (button, escape key, window closed)
     self.booklet.stop()
     QApplication.restoreOverrideCursor()
+    return result
 
-  @Slot(str)
-  def accept(self):
-    super().accept()
-    QApplication.restoreOverrideCursor()
-
-  @Slot(str)
+  @Slot(float)
   def updateProgress(self, value):
     self.progressBar.setValue(value)
 
-class Booklet(QThread):
+class Booklet(QObject):
+  '''
+  Print one page per track.
+  Everything runs in the GUI thread (required by QPixmap): each page is painted
+  once all its tiles have been received, or have definitively failed
+  '''
   finished = Signal()
   progress = Signal(float)
   def __init__(self, mapTiles, demTiles, tracks):
     super().__init__()
 
     self.mapTiles = mapTiles
-    self.mapTiles.tileReceived.connect(self.onNewMapTile)
     self.demTiles = demTiles
-    self.demTiles.tileReceived.connect(self.onNewDemTile)
     self.tracks = tracks
 
-    self.tilesToBeDownloaded = []
+    # tiles the current page is waiting for
+    self.missingMapTiles = set()
+    self.missingDemTiles = set()
+    self.nbPageTiles = 0
+    self.pixmaps = {} # map tiles of the current page
     self.selectedTrackIds = None
-    self.abort = False
+    self.running = False
 
     self.font = QFont()
     self.font.setPointSize(11)
-    self.painter = None
-
+    self.painter = QPainter()
 
   def initBooklet(self, filename, selectedTrackIds=None, pageSizeId=QPageSize.A4,
                     pageDefinition=150):
@@ -99,15 +101,11 @@ class Booklet(QThread):
         self.selectedTrackIds=[selectedTrackIds]
     else:
       self.selectedTrackIds = self.tracks.getTrackIds(True)
-      self.abort = False
 
     self.pdfWriter = QPdfWriter(filename)
     self.pdfWriter.setPageSize(pageSizeId)
     self.pdfWriter.setResolution(pageDefinition)
     self.pdfWriter.setPageOrientation(QPageLayout.Portrait)
-    self.painter = QPainter(self.pdfWriter)
-    self.painter.setFont(self.font)
-    self.painter.setRenderHint(QPainter.TextAntialiasing)
 
     #compute the dimension of each element in the page
 
@@ -132,62 +130,102 @@ class Booklet(QThread):
                              paintRect.width()-profileWidth-self.spacer,
                              paintRect.height()-mapHeight-titleHeight-2*self.spacer)
 
-
-    # compute the number of tiles to download
-
-    tileDim = self.mapTiles.getTileResolution()
-
     self.totalPages = len(self.selectedTrackIds)
     self.pageNum = 0
-    self.nbMapTilesToDownload = 0
-    self.nbDownloadedTiles = 0
+
+  def start(self):
+    self.running = True
+    self.mapTiles.tileReceived.connect(self.onNewMapTile)
+    self.demTiles.tileReceived.connect(self.onNewDemTile)
+    self.preparePage()
 
   def stop(self):
-    self.abort = True
-    self.finished.emit()
-    self.wait()
+    if not self.running:
+      return
+    self.running = False
+    self.mapTiles.tileReceived.disconnect(self.onNewMapTile)
+    self.demTiles.tileReceived.disconnect(self.onNewDemTile)
+    if self.painter.isActive():
+      self.painter.end()
 
-  def run(self):
-    for self.pageNum, trackId in enumerate(self.selectedTrackIds):
+  def preparePage(self):
+    # request the tiles of the current page
+    if self.pageNum >= self.totalPages:
+      self.stop()
+      self.finished.emit()
+      return
 
-      if self.pageNum:
-        self.pdfWriter.newPage()
-      # if page is upside down (Qt bug?)
-      # # Move origin to bottom-right
-      # self.painter.translate(paintRect.width(), paintRect.height())
-      # # Flip both horizontally and vertically
-      # self.painter.scale(-1, -1)
+    trackId = self.selectedTrackIds[self.pageNum]
+    self.computeMapTiles(self.tracks.getTrackMetrics(trackId), self.rectMap)
 
-      data = self.tracks.getTrackMetrics(trackId)
-      markers = self.tracks.getMarkers(trackId)
+    self.pixmaps = {}
+    self.missingMapTiles = set()
+    for x in range(self.TLTile[0], self.BRTile[0]):
+      for y in range (self.TLTile[1], self.BRTile[1]):
+        tileID = (x, y, self.zoom)
+        # getTile also protects the tile from the next memory flush
+        tile = self.mapTiles.getTile(tileID)
+        if tile and tile['pixmap']:
+          self.pixmaps[tileID] = tile['pixmap']
+        else:
+          self.missingMapTiles.add(tileID)
 
-      self.downloadMapTiles(data, self.rectMap)
-      if self.abort:
-        return
-      self.downloadDemTiles(data)
-      if self.abort:
-        return
+    self.missingDemTiles = set()
+    for m in self.tracks.getMarkers(trackId):
+      tileID = (math_floor(m.latLon[0]), math_floor(m.latLon[1]))
+      tile = self.demTiles.tiles.get(tileID)
+      if not tile or tile['data'] is None:
+        self.missingDemTiles.add(tileID)
 
-      self.paintTitle(data, self.rectTitle)
+    self.nbPageTiles = len(self.missingMapTiles) + len(self.missingDemTiles)
+    if not self.nbPageTiles:
+      QTimer.singleShot(0, self.printPage)
+      return
+    # iterate on copies: a failed tile can be reported immediately
+    mapTileIDs, demTileIDs = list(self.missingMapTiles), list(self.missingDemTiles)
+    for tileID in mapTileIDs:
+      self.mapTiles.downloadTile(tileID)
+    for tileID in demTileIDs:
+      self.demTiles.downloadTile(tileID)
 
-      profile = Profile(markers, data, self.rectProfile.width() -self.spacer,
-                        self.rectProfile.height(), self.font)
-      self.paintProfile(data, profile, self.rectProfile)
+  def printPage(self):
+    if not self.running: # canceled in the meantime
+      return
 
-      self.paintMap(markers, profile.curve['distMarkers'], self.rectMap)
+    if self.pageNum:
+      self.pdfWriter.newPage()
+    else:
+      # the file is not modified before the first page is ready
+      self.painter.begin(self.pdfWriter)
+      self.painter.setFont(self.font)
+      self.painter.setRenderHint(QPainter.TextAntialiasing)
 
-      self.paintSummary(data, self.rectSummary)
+    # get the metrics now that the elevations are up to date
+    trackId = self.selectedTrackIds[self.pageNum]
+    data = self.tracks.getTrackMetrics(trackId)
+    markers = self.tracks.getMarkers(trackId)
 
-      progress = self.pageNum / self.totalPages * 100
-      self.progress.emit(progress)
+    self.paintTitle(data, self.rectTitle)
 
-      if self.abort:
-        return
+    profile = Profile(markers, data, self.rectProfile.width() -self.spacer,
+                      self.rectProfile.height(), self.font)
+    self.paintProfile(data, profile, self.rectProfile)
 
-    self.painter.end()
-    self.finished.emit()
+    self.paintMap(markers, profile.curve['distMarkers'], self.rectMap)
 
-  def downloadMapTiles(self, data, bbox):
+    self.paintSummary(data, self.rectSummary)
+
+    self.pageNum += 1
+    self.progress.emit(self.pageNum / self.totalPages * 100)
+    # let the GUI handle its events between two pages
+    QTimer.singleShot(0, self.onPagePrinted)
+
+  def onPagePrinted(self):
+    if self.running:
+      self.preparePage()
+
+  def computeMapTiles(self, data, bbox):
+    # compute the zoom and the range of tiles needed to display the track
 
     tileDim = self.mapTiles.getTileResolution()
 
@@ -215,49 +253,31 @@ class Booklet(QThread):
     BRTile = getMapTileIdFromlatLon(latLon1, self.zoom)
     self.BRTile = (BRTile[0]+1, BRTile[1]+1, BRTile[2])
 
-    # map tiles
-    self.tilesToBeDownloaded = []
-    for x in range(self.TLTile[0], self.BRTile[0]):
-      for y in range (self.TLTile[1], self.BRTile[1]):
-        tileID = (x, y, self.zoom)
-        self.tilesToBeDownloaded.append(tileID)
-        self.mapTiles.downloadTile(tileID)
-
-    while self.tilesToBeDownloaded:
-      self.sleep(1)
-      if self.abort:
-        return
-
-  def downloadDemTiles(self, data):
-    latLon0 = [round(data['maxLat']), round(data['minLon'])]
-    latLon1 = [int(data['minLat']), int(data['maxLon'])]
-
-    self.tilesToBeDownloaded = []
-    for x in range(latLon1[0], latLon0[0]):
-      for y in range(latLon1[1], latLon0[1]):
-        tileID = (x,y)
-        self.tilesToBeDownloaded.append(tileID)
-        self.demTiles.downloadTile(tileID)
-
-    while self.tilesToBeDownloaded:
-      self.sleep(1)
-      if self.abort:
-        return
-
   def onNewMapTile(self, tileID, errorStatus):
-    self.onNewTile(self.mapTiles, tileID, errorStatus)
+    self.onNewTile(self.mapTiles, self.missingMapTiles, tileID, errorStatus)
 
   def onNewDemTile(self, tileID, errorStatus):
-    self.onNewTile(self.demTiles, tileID, errorStatus)
+    self.onNewTile(self.demTiles, self.missingDemTiles, tileID, errorStatus)
 
-  def onNewTile(self, tiles, tileID, errorStatus):
-    if tileID not in self.tilesToBeDownloaded:
+  def onNewTile(self, tiles, missingTiles, tileID, errorStatus):
+    if tileID not in missingTiles:
       return
     if errorStatus == 499: # download aborted
       tiles.downloadTile(tileID)
-    elif errorStatus is None or not tiles.failures.willRetry(tileID):
-      # tile received, or skipped after a definitive failure
-      self.tilesToBeDownloaded.remove(tileID)
+      return
+    if errorStatus is not None and tiles.failures.willRetry(tileID):
+      return
+
+    # tile received, or skipped after a definitive failure
+    missingTiles.remove(tileID)
+    if tiles is self.mapTiles and errorStatus is None:
+      self.pixmaps[tileID] = tiles.getPixmap(tileID)
+    nbMissing = len(self.missingMapTiles) + len(self.missingDemTiles)
+    pageProgress = 1 - nbMissing / self.nbPageTiles
+    self.progress.emit((self.pageNum + pageProgress) / self.totalPages * 100)
+    if not nbMissing:
+      # printed later, once the elevations of the tracks have been updated
+      QTimer.singleShot(0, self.printPage)
 
   def paintMap(self, markers, distMarkers, bbox):
     tileDim = self.mapTiles.getTileResolution()
@@ -271,7 +291,7 @@ class Booklet(QThread):
     # paint the tiles
     for x in range(self.TLTile[0], self.BRTile[0]):
       for y in range (self.TLTile[1], self.BRTile[1]):
-        tilePM = self.mapTiles.getPixmap((x, y, self.zoom))
+        tilePM = self.pixmaps.get((x, y, self.zoom))
         if tilePM:
           pixPainter.drawPixmap((x - self.TLTile[0]) * tileDim,
                                 (y - self.TLTile[1])*tileDim, tilePM)
