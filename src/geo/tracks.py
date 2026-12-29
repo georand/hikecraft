@@ -20,6 +20,12 @@ from geo.gpx import readGPX, writeGPX
 
 MarkerType = Literal['start','point','end']
 
+def getDeltaElevation(marker, prevMarker):
+  # no elevation change if one of the elevations is unknown
+  if MIN_ELEVATION in (marker.ele, prevMarker.ele):
+    return 0
+  return marker.ele - prevMarker.ele
+
 class Tracks():
   def __init__(self):
     self.tracks = {}
@@ -216,7 +222,7 @@ class Tracks():
       newMarker = self.addMarker(newTrackID, mCenter)
       if prevMarker:
         newMarker.dist = getDistance(newMarker.latLon, prevMarker.latLon)
-        deltaEle = newMarker.ele - prevMarker.ele
+        deltaEle = getDeltaElevation(newMarker, prevMarker)
         newMarker.time = getHikingTime(newMarker.dist, deltaEle, speed)
       newMarker.select(False)
       prevMarker = newMarker
@@ -256,7 +262,7 @@ class Tracks():
       marker = self.addMarker(marker1.trackID, mCenter, insert)
       if prevMarker:
         marker.dist = getDistance(marker.latLon, prevMarker.latLon)
-        deltaEle = marker.ele - prevMarker.ele
+        deltaEle = getDeltaElevation(marker, prevMarker)
         marker.time = getHikingTime(marker.dist, deltaEle, speed)
       marker.select(False)
       prevMarker = m
@@ -287,7 +293,7 @@ class Tracks():
     for marker in self.tracks[trackID]['markers']:
       if prevMarker:
         marker.dist = getDistance(marker.latLon, prevMarker.latLon)
-        deltaEle = marker.ele - prevMarker.ele
+        deltaEle = getDeltaElevation(marker, prevMarker)
         marker.time = getHikingTime(marker.dist, deltaEle, speed)
       prevMarker = marker
 
@@ -339,14 +345,15 @@ class Tracks():
     if idx > 0:
       prevMarker = markers[max(0, idx-1)]
       marker.dist = getDistance(marker.latLon, prevMarker.latLon)
-      marker.time = getHikingTime(marker.dist, marker.ele - prevMarker.ele,
+      marker.time = getHikingTime(marker.dist,
+                                  getDeltaElevation(marker, prevMarker),
                                   common.config.getValue("flatspeed"))
     # idem for the next marker
-    if idx+1 < len(markers) - 1:
+    if idx+1 < len(markers):
         nextMarker = markers[idx+1]
         nextMarker.dist = getDistance(marker.latLon, nextMarker.latLon)
         nextMarker.time = getHikingTime(nextMarker.dist,
-                                        nextMarker.ele - marker.ele,
+                                        getDeltaElevation(nextMarker, marker),
                                         common.config.getValue("flatspeed"))
 
   def updateHikingTimes(self):
@@ -357,7 +364,8 @@ class Tracks():
       for marker in track['markers']:
         if prevMarker:
           marker.time = getHikingTime(marker.dist,
-                                      marker.ele - prevMarker.ele, speed)
+                                      getDeltaElevation(marker, prevMarker),
+                                      speed)
         else:
           marker.time = 0
         prevMarker = marker
@@ -451,7 +459,7 @@ class Tracks():
             if prevMarker:
               marker.dist = getDistance(marker.latLon, prevMarker.latLon)
               marker.time = getHikingTime(marker.dist,
-                                          marker.ele - prevMarker.ele,
+                                          getDeltaElevation(marker, prevMarker),
                                           common.config.getValue("flatspeed"))
             else:
               # first point: ignore the clock time read from the file

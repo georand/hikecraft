@@ -8,11 +8,10 @@
 
 import numpy as np
 
-from utils import common
-from settings import *
-
 RADIUS_EQUATOR = 6378137 # radius in meter of the earth at equator
 RADIUS_POLE    = 6356752 # radius in meter of the earth at poles
+
+TOBLER_FLAT_SPEED = 6*np.exp(-3.5*0.05) # km/h, Tobler speed for a null slope
 
 def getMapTileIdFromlatLon(latLon, zoom):
   """
@@ -28,9 +27,12 @@ def getMapTileIdFromlatLon(latLon, zoom):
   lat = latLon[0]
   lon = latLon[1]
   lat_rad = np.radians(lat)
-  n = 2.0 ** zoom
+  n = 2 ** zoom
   x = int((lon + 180.0) / 360.0 * n)
   y = int((1.0 - np.arcsinh(np.tan(lat_rad)) / np.pi) / 2.0 * n)
+  # stay in the map for the extreme latitudes and longitudes
+  x = max(0, min(x, n - 1))
+  y = max(0, min(y, n - 1))
 
   return (x,y,zoom)
 
@@ -82,7 +84,7 @@ def latLonBoxToZoom(latLonBox, pixelBox, tileDim, zoomLimits):
   b = np.abs(latLonBox[1][1] - latLonBox[0][1])
   if b != 0:
     # in degree
-    zLon = np.log(N*360/b) / np.log(2) + 1
+    zLon = np.log(N*360/b) / np.log(2)
   else:
     zLon = zoomLimits[1]
 
@@ -100,7 +102,7 @@ def getMapScale(latLon, zoom, tileDim):
       tileDim (int): Size of the square OSM map tile
 
   Returns:
-      tuple: A tuple containing (meter/pixel, lat/pixel, lon/pixel)
+      dict: 'meterPerPixel', 'latPerPixel' and 'lonPerPixel' scales
   """
   # meters per pixel at equator for  zoom 0
   base = RADIUS_EQUATOR * 2 * np.pi / tileDim
@@ -127,18 +129,18 @@ def getHikingTime(distance, deltaElevation, flatSpeed):
   Args:
       distance (float): Total route distance in meters
       deltaElevation (float): Total elevation change in meters
-      flatSpeed (float): Hiker's speed on flat terrain in meters per hour
+      flatSpeed (float): Hiker's speed on flat terrain in km/h
 
   Returns:
       float: Estimated hiking time in decimal hours
   """
   if abs(distance) < 0.001:
     return 0
-  # speed ratio to be applied to the default flat speed for tobler method (5km/h)
   slope = deltaElevation / distance # tan(angle)
   slope = max(min(slope, 1), -1) # absolute slope capped at 45°
   speed = (6*np.exp(-3.5*np.abs(slope+0.05))) # km/h
-  ratio = flatSpeed/5. # 5km/h is the flat speed used for computation
+  # adapt the Tobler speed to the hiker's flat speed
+  ratio = flatSpeed / TOBLER_FLAT_SPEED
   hours = distance/(1000*speed*ratio) #km/h
   return float(hours)
 
@@ -149,10 +151,14 @@ def getDistance(latLonA, latLonB, elevA=0, elevB=0, earthRadius = None):
   See https://www.movable-type.co.uk/scripts/latlong.html
 
   Args:
-      point1 (list): First point coordinates [lon, lat]
-                     in WGS84 signed decimal degrees
-      point2 (list): Second point coordinates [lon, lat]
-                     in WGS84 signed decimal degrees
+      latLonA (list): First point coordinates [lat, lon]
+                      in WGS84 signed decimal degrees
+      latLonB (list): Second point coordinates [lat, lon]
+                      in WGS84 signed decimal degrees
+      elevA (float): First point elevation in meters
+      elevB (float): Second point elevation in meters
+      earthRadius (float): Earth radius in meters, computed from
+                           the mean latitude if not specified
 
   Returns:
       float: Distance between the points in meters
@@ -167,11 +173,11 @@ def getDistance(latLonA, latLonB, elevA=0, elevB=0, earthRadius = None):
 
   a = ( np.sin(dlat/2) * np.sin(dlat/2)
         + np.cos(latA) * np.cos(latB) * np.sin(dlon/2) * np.sin(dlon/2) )
-  c = 2 * np.arctan2(np.sqrt(a), np.sqrt(1-a));
+  c = 2 * np.arctan2(np.sqrt(a), np.sqrt(1-a))
 
   if not earthRadius:
     earthRadius = getEarthRadius((latLonA[0]+latLonB[0]) / 2)
-  d = (earthRadius + altitude) * c;
+  d = (earthRadius + altitude) * c
 
   return float(d)
 
@@ -182,15 +188,15 @@ def getEarthRadius(lat):
   See: https://rechneronline.de/earth-radius/
 
   Args:
-      latitude (float): Latitude in decimal degrees
+      lat (float): Latitude in decimal degrees
 
   Returns:
       float: Earth radius at sea level for the specified latitude in meters
   """
   lat = np.radians(lat)
-  r =  ( ( (RADIUS_POLE**2*np.cos(lat))**2
-           + (RADIUS_EQUATOR**2*np.sin(lat))**2 )
-         / ( (RADIUS_POLE*np.cos(lat))**2
-             + (RADIUS_EQUATOR*np.sin(lat))**2 ) )
+  r =  ( ( (RADIUS_EQUATOR**2*np.cos(lat))**2
+           + (RADIUS_POLE**2*np.sin(lat))**2 )
+         / ( (RADIUS_EQUATOR*np.cos(lat))**2
+             + (RADIUS_POLE*np.sin(lat))**2 ) )
   r = np.sqrt(r)
   return r
