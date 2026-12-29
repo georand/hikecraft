@@ -83,14 +83,18 @@ class Curve(QWidget):
 
   def mousePressEvent(self, event):
     if self.curve:
-      [p.x() for p in self.curve['polygon']]
-      idx = self.getClosestPointIndex([p.x() for p in self.curve['polygon']],
-                            event.position().x())
-      # idx+1 since there is 2 points for abscissa 0
-      self.mainWindow.itemSelect.emit(self.markers[max(0,idx-1)])
+      # the first and last points only close the polygon,
+      # the others correspond to the markers
+      points = [p.x() for p in self.curve['polygon'][1:-1]]
+      if points:
+        idx = self.getClosestPointIndex(points, event.position().x())
+        self.mainWindow.itemSelect.emit(self.markers[idx])
       self.setFocus()
 
   def keyPressEvent(self, event):
+    if not self.curve:
+      super().keyPressEvent(event)
+      return
     key = event.key()
     idx = None
     if key == Qt.Key_Left or key == Qt.Key_Up :
