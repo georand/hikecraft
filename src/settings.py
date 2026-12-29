@@ -78,11 +78,11 @@ DEM_SOURCES = {
     'resolution': 3601},
 }
 
-CACHE_MAX_SIZE = 100 * 1024 * 1024
+CACHE_MAX_SIZE = 250 # disk cache size in MB
 
 # maximum number of tiles in memory before flushing
 MAX_MAP_TILES = 500
-MAX_DEM_TILES = 10
+MAX_DEM_TILES = 10 # about 26 MB each
 
 # download settings
 MAX_DOWNLOAD_THREADS = 16

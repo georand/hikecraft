@@ -200,12 +200,29 @@ class Cache():
       self._clean()
 
   def _clean(self):
-    dirSize = sum(f.stat().st_size for f in self.path.glob('**/*') if f.is_file())
-    # only files, and not the ones being written
-    files = sorted([p for p in self.path.iterdir()
-                    if p.is_file() and p.suffix != '.part'], key=lambda p: p.stat().st_mtime, reverse = True)
-    while len(files) > 2  and dirSize > self.maxSize:
-      f = files.pop()
-      if not str(f.name) in self.keepList:
-        dirSize -= f.stat().st_size
-        f.unlink()
+    # only the tiles: the directory can contain other files
+    prefixes = tuple(source['name'] + '_' for source in
+                     (*MAP_SOURCES.values(), *DEM_SOURCES.values()))
+    files, dirSize = [], 0
+    for p in self.path.iterdir():
+      # ignore the files being written
+      if not p.name.startswith(prefixes) or p.suffix == '.part':
+        continue
+      try:
+        stat = p.stat()
+      except OSError: # removed by another thread in the meantime
+        continue
+      files.append((stat.st_mtime, stat.st_size, p))
+      dirSize += stat.st_size
+
+    # remove the least recently used files, but keep at least two of them
+    files.sort(key=lambda f: f[0], reverse=True)
+    while len(files) > 2 and dirSize > self.maxSize:
+      _, size, p = files.pop()
+      if p.name in self.keepList:
+        continue
+      try:
+        p.unlink()
+        dirSize -= size
+      except OSError: # in use, try again next time
+        pass

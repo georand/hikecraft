@@ -50,10 +50,6 @@ class DemTiles(QObject):
     self.authFailed = False # wrong credentials, wait for new ones
 
   def downloadTile(self, latLon):
-    if len(self.tiles) > MAX_MAP_TILES:
-      # flush tiles if we have passed the memory limit
-      self.flushTiles()
-
     lat, lon = math_floor(latLon[0]), math_floor(latLon[1])
     tileID = (lat, lon)
 
@@ -127,6 +123,9 @@ class DemTiles(QObject):
       self.failures.add(tile['tileID'], errorStatus)
 
     self.tileReceived.emit(tile['tileID'], errorStatus)
+    if not errorStatus:
+      # flush tiles if we have passed the memory limit
+      self.flushTiles()
 
   def logFailure(self, log, tile, errorStatus):
     log("HTTP error {}, while downloading DEM tile {} ({})".format(
@@ -172,11 +171,12 @@ class DemTiles(QObject):
       self.tiles = {}
       self.failures.clear()
     else:
-      # keep only 20% of the most recently accessed tiles
-      for _ in range(int(MAX_MAP_TILES * 0.8)):
-        if self.tileAccess:
-          tileID = self.tileAccess.pop()
-          del self.tiles[tileID]
+      # keep the most recently accessed tiles
+      # (the ones being downloaded are not loaded yet, so never removed)
+      loaded = [k for k in self.tileAccess if self.tiles[k]['data'] is not None]
+      for tileID in loaded[MAX_DEM_TILES:]:
+        self.tileAccess.remove(tileID)
+        del self.tiles[tileID]
 
   def getAuth(self):
     data = common.config.getValue('demAuth')
@@ -234,6 +234,10 @@ class DemTiles(QObject):
       self.downloadTile(latLon)
       # set a dummy elevation while waiting for the real data to be downloaded
       return MIN_ELEVATION
+
+    if self.tileAccess[0] != tileID:
+      self.tileAccess.remove(tileID)
+      self.tileAccess.insert(0, tileID)
 
     data= self.tiles[tileID]['data']
     res= DEM_SOURCES[common.config.getValue('demSource')]['resolution']
