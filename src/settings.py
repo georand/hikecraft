@@ -97,6 +97,9 @@ MAX_ELEVATION = 10000
 
 PROFILE_COLORS = ["#4a5282","#171928","#b2b7ef", "#F0F0F0"]
 
+# minimum space between the last time mark of the profile and the total time
+TIME_MARK_SPACE = 5 # in characters
+
 # scroll map when drawing track and the mouse is near border
 BORDER_SCROLL = 20
 

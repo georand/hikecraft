@@ -177,18 +177,28 @@ class ProfileView(QWidget):
             label.show()
 
       # time graduation
-      if self.profile.curve['timeMarkers']:
-        for c in self.curveTop.findChildren(QLabel):
-          # remove old label
-          c.parent=None
-          c.deleteLater()
-        if self.profile.curve:
-          for m in self.profile.curve['timeMarkers']:
-            s = f"{m['value']}h"
-            label = TextLabel(s.format(m['value']), fixedSize=True,
-                              parent = self.curveTop)
-            label.move(m['x'] - label.width()/2, 0)
-            label.show()
+      for c in self.curveTop.findChildren(QLabel):
+        # remove old label
+        c.parent=None
+        c.deleteLater()
+      # total time on the right
+      totalLabel = TextLabel(formatHikingTime(data['totalTime']),
+                             fixedSize=True, alignment=Qt.AlignRight,
+                             parent = self.curveTop)
+      totalLabel.move(self.profile.width() - totalLabel.width(), 0)
+      totalLabel.show()
+      fontMetrics = totalLabel.fontMetrics()
+      maxRight = ( self.profile.width()
+                   - fontMetrics.horizontalAdvance(totalLabel.text())
+                   - fontMetrics.horizontalAdvance('0'*TIME_MARK_SPACE) )
+      for m in self.profile.curve['timeMarkers']:
+        label = TextLabel(f"{m['value']}h", fixedSize=True,
+                          parent = self.curveTop)
+        label.move(m['x'] - label.width()/2, 0)
+        if label.x() + fontMetrics.horizontalAdvance(label.text()) > maxRight:
+          label.deleteLater() # overlapped by the total time, or too close
+        else:
+          label.show()
 
       # elevation ordinate
       e = f"{data['maxEle']:.0f}m" if data['maxEle'] != MIN_ELEVATION else '-'

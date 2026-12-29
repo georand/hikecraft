@@ -14,6 +14,7 @@ from PySide6.QtGui import (QPainter, QPixmap, QColor, QBrush, QPen, QFont,
 
 from utils import common
 from settings import *
+from geo.geotools import formatHikingTime
 
 def computeTextSize(font, text='', nbChars=1):
   fontSize = font.pointSize()
@@ -146,14 +147,26 @@ class Profile():
                               bbox.y() + self.textDim[1]),
                        pixmap, pixmap.rect())
 
+    # total time on the right
+    painter.setPen(QPen(QColor(colors[1]), 1))
+    s = formatHikingTime(data['totalTime'])
+    w, h = computeTextSize(self.font, s)
+    # real text size in the document
+    fontMetrics = painter.fontMetrics()
+    totalLeft = ( bbox.left() + self.textDim[0] + self.width
+                  - fontMetrics.horizontalAdvance(s) )
+    painter.drawText(QPoint(totalLeft, bbox.top() + h*3/4), s)
+    maxRight = totalLeft - fontMetrics.horizontalAdvance('0'*TIME_MARK_SPACE)
+
     # time increments
     for m in self.curve['timeMarkers']:
       s = f"{m['value']}h"
       w, h = computeTextSize(self.font, s)
-      painter.setPen(QPen(QColor(colors[1]), 1))
       pos = QPoint (bbox.left() + self.textDim[0] + m['x'] - w/2,
                     bbox.top() + h*3/4)
-      painter.drawText(pos, s)
+      # skip the ones overlapped by the total time, or too close
+      if pos.x() + fontMetrics.horizontalAdvance(s) <= maxRight:
+        painter.drawText(pos, s)
 
     # elevation
     s = f" {data['maxEle']}m"
