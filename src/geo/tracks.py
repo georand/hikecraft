@@ -207,11 +207,20 @@ class Tracks():
     return newMarker
 
   def splitTrack(self, splitMarker):
+    '''
+    split a track in two, the split point belongs to both tracks
+    return the end of the first track and the start of the second one
+    or (None, None) if the track has no intermediate point
+    '''
     splitTrackID = splitMarker.trackID
     splitTrack = self.tracks[splitTrackID]
     splitMarkers = splitTrack['markers']
+    if len(splitMarkers) < 3:
+      return None, None
+    # the extremities can not be split: use the closest intermediate point
+    splitIndex = min(max(splitMarkers.index(splitMarker), 1),
+                     len(splitMarkers) - 2)
     newTrackID = self.createTrack(trackName=splitTrack['name']+"-split")
-    splitIndex = splitMarkers.index(splitMarker)
     l = splitMarkers[splitIndex:]
 
     # add markers to the second track
@@ -227,8 +236,8 @@ class Tracks():
       newMarker.select(False)
       prevMarker = newMarker
 
-    # remove last markers of the first track
-    for m in range(len(splitMarkers) - splitIndex):
+    # remove the markers following the split point from the first track
+    for m in range(len(splitMarkers) - splitIndex - 1):
       self.removeMarker(splitMarkers[-1])
 
     return (self.tracks[splitTrackID]['markers'][-1],
@@ -247,25 +256,18 @@ class Tracks():
     else:
       insert='end'
 
-    # revert markers2 if necessary
-    if ( insert == 'end' and marker1Index == marker2Index
-         or insert == 'start' and marker1Index != marker2Index):
+    # marker2 must be the first one to be added: revert markers2 if necessary
+    if marker2Index != 0:
       l = markers2[::-1]
     else:
       l = markers2[:]
 
     # append marker from track2 to track1
-    speed = common.config.getValue("flatspeed")
-    prevMarker= marker1
+    # (addMarker computes the distances and times)
     for m in l:
       mCenter = m.sceneBoundingRect().center()
       marker = self.addMarker(marker1.trackID, mCenter, insert)
-      if prevMarker:
-        marker.dist = getDistance(marker.latLon, prevMarker.latLon)
-        deltaEle = getDeltaElevation(marker, prevMarker)
-        marker.time = getHikingTime(marker.dist, deltaEle, speed)
       marker.select(False)
-      prevMarker = m
 
     # remove track2
     for m in range(len(markers2)):
@@ -496,7 +498,7 @@ class Tracks():
         pt = track['markers'][0]
         gpxWayPoints.append({'lon':pt.latLon[1],
                              'lat':pt.latLon[0],
-                             'name':pt.name,
+                             'name':track['name'],
                              'ele':pt.ele})
       else:
         tr = {'name':track['name'] if track['name'] else '', 'trackPoints':[]}

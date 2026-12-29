@@ -406,12 +406,11 @@ class MainWindow(QMainWindow):
 
   @Slot()
   def onTrackSplit(self, item):
-    self.changeMade = True
     marker = self.tracks.getNearbyMarker(item)
     marker1, marker2 = self.tracks.splitTrack(marker)
-    for m in [marker1, marker2]:
-      if self.tracks.isPoint(m.trackID):
-        self.treeView.changeParent(m.trackID)
+    if not marker2: # the track is too short to be split
+      return
+    self.changeMade = True
     self.treeView.appendItem(marker2.trackID)
     self.tracks.reorderTracks(self.treeView.getItemValueList())
     self.onSelectItem(marker2)
@@ -661,8 +660,7 @@ class MainWindow(QMainWindow):
     if not filePath:
       path = self.previousDir if self.previousDir else Path('.')
       rsl = QFileDialog.getSaveFileName(self,"Export track(s) ",
-              str(path.resolve()), "PDF Files (*.pdf)",
-              options = QFileDialog.DontConfirmOverwrite)
+              str(path.resolve()), "PDF Files (*.pdf)")
       if not rsl[0]:
         return
       else:

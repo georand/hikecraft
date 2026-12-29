@@ -109,7 +109,8 @@ class MarkerBase():
     if data:
       self.latLon = [data['lat'],data['lon']]
       self.name = data['name']
-      self.ele = data['ele']
+      if data['ele'] is not None: # else keep the DEM elevation
+        self.ele = data['ele']
       self.time = data['time']
 
   def update(self):

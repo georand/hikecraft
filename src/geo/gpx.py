@@ -12,6 +12,17 @@ from os.path import exists as ospath_exists
 import os
 
 from utils import common
+from settings import *
+
+GPX_NS = 'http://www.topografix.com/GPX/1/1'
+# namespace of the HikeCraft specific data (GPX <extensions> content)
+EXT_NS = 'https://github.com/georand/hikecraft'
+
+ET.register_namespace('', GPX_NS)
+ET.register_namespace(APP_NAME_LOW, EXT_NS)
+
+# GPX times need a date!
+START_TIME = datetime(2000, 1, 1)
 
 def readGPX(filePath):
   wayPoints = []
@@ -48,18 +59,19 @@ def readGPX(filePath):
 
 def writeGPX(filePath, wayPoints, tracks):
 
-  root = ET.Element('gpx', {'version':'1.0'})
+  root = ET.Element(f'{{{GPX_NS}}}gpx',
+                    {'version':'1.1', 'creator':f'{APP_NAME} {APP_VER}'})
 
   for wp in wayPoints:
     writeDataElement(root, 'wpt', wp, None, None)
 
   for trkList in tracks:
     distance = 0
-    time = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-    trk = ET.SubElement(root, 'trk')
-    e=ET.SubElement(trk, 'name')
+    time = START_TIME # each track starts at 0:00
+    trk = ET.SubElement(root, f'{{{GPX_NS}}}trk')
+    e=ET.SubElement(trk, f'{{{GPX_NS}}}name')
     e.text = str(trkList['name'])
-    trseg = ET.SubElement(trk, 'trkseg')
+    trseg = ET.SubElement(trk, f'{{{GPX_NS}}}trkseg')
     for tp in trkList['trackPoints']:
       distance, time = writeDataElement(trseg, 'trkpt', tp, distance, time)
 
@@ -79,7 +91,8 @@ def readDataElement(xmlEl):
   Process GPX tags
   '''
   name = ''
-  ele = time = 0
+  ele = None 
+  time = 0
   lon=float(xmlEl.get('lon'))
   lat=float(xmlEl.get('lat'))
   for data in xmlEl:
@@ -123,23 +136,23 @@ def readDataElement(xmlEl):
 def writeDataElement(xmlEl, tag, data, totalDistance, totalTime):
   '''
   Format GPX tags
+  (the GPX schema requires this order: ele, time, name, extensions)
   '''
   attrib = {'lat':f'{data["lat"]:.5f}','lon':f'{data["lon"]:.5f}'}
-  ptEl=ET.SubElement(xmlEl, tag, attrib)
-  if 'name' in data and data['name']:
-    e = ET.SubElement(ptEl, 'name')
-    e.text = str(data['name'])
-  if 'ele' in data and data['ele']:
-    e = ET.SubElement(ptEl, 'ele')
+  ptEl=ET.SubElement(xmlEl, f'{{{GPX_NS}}}{tag}', attrib)
+  if data.get('ele') is not None and data['ele'] != MIN_ELEVATION:
+    e = ET.SubElement(ptEl, f'{{{GPX_NS}}}ele')
     e.text = f'{data["ele"]:.0f}'
-  if totalTime != None and 'time' in data and data['time']:
-    e = ET.SubElement(ptEl, 'time')
-    totalTime += timedelta(hours=int(data['time']),
-                           minutes=int((data['time'] % 1)*60))
-    # floor to millisencond -> [:-3]
-    e.text = totalTime.strftime('%Y-%m-%dT%H:%M:%S.%f')[:-3]+'Z'
-  if totalDistance != None and 'dist' in data and data['dist']:
-    totalDistance += data["dist"]
-    ET.SubElement(ptEl, 'extensions', {'km': f'{totalDistance/1000.0:.3f}'})
-  ptEl.tail = '\n'
+  if totalTime is not None:
+    totalTime += timedelta(hours=data.get('time') or 0)
+    e = ET.SubElement(ptEl, f'{{{GPX_NS}}}time')
+    e.text = totalTime.strftime('%Y-%m-%dT%H:%M:%SZ')
+  if data.get('name'):
+    e = ET.SubElement(ptEl, f'{{{GPX_NS}}}name')
+    e.text = str(data['name'])
+  if totalDistance is not None:
+    totalDistance += data.get('dist') or 0
+    ext = ET.SubElement(ptEl, f'{{{GPX_NS}}}extensions')
+    e = ET.SubElement(ext, f'{{{EXT_NS}}}km')
+    e.text = f'{totalDistance/1000.0:.3f}'
   return totalDistance, totalTime
