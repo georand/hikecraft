@@ -21,6 +21,8 @@ from geo.profile import computeCurve
 from geo.geotools import formatHikingTime
 
 class Curve(QWidget):
+  resized = Signal()
+
   def __init__(self, parent=None):
     super().__init__(parent=parent)
     self.mainWindow = self.parent().parent()
@@ -29,6 +31,10 @@ class Curve(QWidget):
     self.markerRadius = self.mainWindow.getConfigValue('markerWidth')
     self.setSizePolicy(expandingSizePolicy)
     self.curve = None
+
+  def resizeEvent(self, event):
+    super().resizeEvent(event)
+    self.resized.emit()
 
   def paintEvent(self, event):
     palette = QPalette()
@@ -57,7 +63,9 @@ class Curve(QWidget):
       return
 
     painter.setPen(QPen(Qt.transparent))
-    painter.setBrush(QBrush(palette.color(QPalette.ColorRole.Light)))
+    # same color as the selected track on the map
+    painter.setBrush(QColor(self.mainWindow.getConfigValue(
+                                                 'selectedTrackColor')))
     painter.drawPolygon(self.curve['polygon'])
 
     painter.setPen(QPen(palette.color(QPalette.Text), 1))
@@ -126,9 +134,9 @@ class ProfileView(QWidget):
 
     self.setupGUI()
 
-  def resizeEvent(self, event):
+  def onCurveResized(self):
+    # the curve is computed for the actual size of its widget
     self.updateProfile(self.selectedMarker)
-    super().resizeEvent(event)
 
   def setFlatSpeed(self, speed):
     # display the speed without notifying the main window
@@ -179,9 +187,9 @@ class ProfileView(QWidget):
             label.show()
 
       # elevation ordinate
-      e = f"{data['maxEle']}m" if data['maxEle'] != MIN_ELEVATION else '-'
+      e = f"{data['maxEle']:.0f}m" if data['maxEle'] != MIN_ELEVATION else '-'
       self.curveLeftMax.setText(e)
-      e = f"{data['minEle']}m" if data['minEle'] != MIN_ELEVATION else '-'
+      e = f"{data['minEle']:.0f}m" if data['minEle'] != MIN_ELEVATION else '-'
       self.curveLeftMin.setText(e)
     else: # not self.profile.curve
         self.curveLeftMax.setText('-')
@@ -232,16 +240,16 @@ class ProfileView(QWidget):
     groupBoxT.setSizePolicy(fixedSizePolicy)
     g1Layout = QGridLayout(groupBoxT)
     g1Layout.addWidget(TextLabel("Total distance:", fixedSize=True), 0, 0)
-    self.totalDistance = TextEdit(fixedSize=7, readOnly=True, sunken=True)
+    self.totalDistance = TextEdit(fixedSize=7, readOnly=True)
     g1Layout.addWidget(self.totalDistance, 0, 1)
     g1Layout.addWidget(TextLabel("Total ascent:", fixedSize=True), 1, 0)
-    self.totalAscent = TextEdit(fixedSize=7, readOnly=True, sunken=True)
+    self.totalAscent = TextEdit(fixedSize=7, readOnly=True)
     g1Layout.addWidget(self.totalAscent, 1, 1)
     g1Layout.addWidget(TextLabel("Total descent:", fixedSize=True), 2, 0)
-    self.totalDescent = TextEdit(fixedSize=7, readOnly=True, sunken=True)
+    self.totalDescent = TextEdit(fixedSize=7, readOnly=True)
     g1Layout.addWidget(self.totalDescent, 2, 1)
     g1Layout.addWidget(TextLabel("Estimated time:", fixedSize=True), 3, 0)
-    self.totalTime = TextEdit(fixedSize=7, readOnly=True, sunken=True)
+    self.totalTime = TextEdit(fixedSize=7, readOnly=True)
     g1Layout.addWidget(self.totalTime, 3, 1)
     
     g1Layout.addWidget(TextLabel("Flat speed (km/h):", fixedSize=True), 4, 0)
@@ -262,16 +270,16 @@ class ProfileView(QWidget):
     groupBoxM = QGroupBox("Marker")
     groupBoxM.setSizePolicy(fixedSizePolicy)
     g1Layout = QGridLayout(groupBoxM)
-    self.markerPos = TextEdit(fixedSize=14, readOnly=True, sunken=True)
+    self.markerPos = TextEdit(fixedSize=14, readOnly=True)
     g1Layout.addWidget(self.markerPos, 0, 0, 1, 2)
     g1Layout.addWidget(TextLabel("Elevation:", fixedSize=True), 1, 0)
-    self.markerEle = TextEdit(fixedSize=8, readOnly=True, sunken=True)
+    self.markerEle = TextEdit(fixedSize=8, readOnly=True)
     g1Layout.addWidget(self.markerEle, 1, 1)
     g1Layout.addWidget(TextLabel("Distance:", fixedSize=True), 2, 0)
-    self.markerDistance = TextEdit(fixedSize=8, readOnly=True, sunken=True)
+    self.markerDistance = TextEdit(fixedSize=8, readOnly=True)
     g1Layout.addWidget(self.markerDistance, 2, 1)
     g1Layout.addWidget(TextLabel("Time:", fixedSize=True), 3, 0)
-    self.markerTime = TextEdit(fixedSize=8, readOnly=True, sunken=True)
+    self.markerTime = TextEdit(fixedSize=8, readOnly=True)
     g1Layout.addWidget(self.markerTime, 3, 1)
 
     self.minimumHeight = max (groupBoxT.sizeHint().height(),
@@ -280,6 +288,7 @@ class ProfileView(QWidget):
     # curve
     g3Layout = QGridLayout()
     self.profile = Curve(parent = self)
+    self.profile.resized.connect(self.onCurveResized)
     g3Layout.addWidget(self.profile, 1, 1)
     g3Layout.setRowStretch(1, 2)  # Make row 1 larger
     g3Layout.setColumnStretch(1, 2)  # Make column 1 larger

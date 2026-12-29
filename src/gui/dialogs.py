@@ -12,7 +12,7 @@ from base64 import b64encode, b64decode
 from PySide6.QtWidgets import ( QApplication, QWidget, QDialog, QListWidget,
                                 QFrame, QGroupBox, QFormLayout, QLayout,
                                 QStackedLayout, QGridLayout, QHBoxLayout,
-                                QVBoxLayout, QLabel, QTextEdit, QLineEdit,
+                                QVBoxLayout, QLabel, QLineEdit,
                                 QDoubleSpinBox, QSpinBox, QPushButton,
                                 QCheckBox, QRadioButton, QComboBox,
                                 QSpacerItem, QSizePolicy,)
@@ -37,32 +37,22 @@ def computeTextSize(font, text='', nbChars=1):
   height = fontMetric.height()
   return width, height
 
-class TextEdit(QTextEdit):
+class TextEdit(QLineEdit):
   def __init__(self, fixedSize=0, color=None, alignment=Qt.AlignLeft,
-               readOnly=False, sunken=False, parent=None):
+               readOnly=False, parent=None):
     super().__init__(parent=parent)
     self.setAlignment(alignment)
-    # self.setContentsMargins(0, 0, 0, 0)
-    # self.setStyleSheet("QTextEdit { line-height: 1.5; }")
     if color:
       self.setStyleSheet(f"color: {color};")
     if fixedSize:
-      textWidth, textHeight = computeTextSize(self.font(), nbChars=fixedSize)
-      self.setFixedSize(textWidth, textHeight)
-    if sunken:
-      self.setFrameShape(QFrame.Box)
-      self.setFrameShadow(QFrame.Sunken)
+      textWidth, _ = computeTextSize(self.font(), nbChars=fixedSize)
+      self.setFixedWidth(textWidth)
     self.setReadOnly(readOnly)
-    self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-    self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
   def setText(self, text):
-    # to avoid text to be shift up/down
-    cursor = self.textCursor()
-    cursor_position = cursor.position()
     super().setText(text)
-    cursor.setPosition(cursor_position)
-    self.setTextCursor(cursor)
+    # show the beginning of the text if it is too long
+    self.setCursorPosition(0)
 
 ######################################################################
 

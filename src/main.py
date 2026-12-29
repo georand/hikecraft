@@ -122,6 +122,9 @@ class Application(QApplication):
 
     self.setApplicationName(APP_NAME)
 
+    # same style on all the systems, the colors still follow the system theme
+    self.setStyle('Fusion')
+
     self.mainWindow: QMainWindow | None = None
     self.setWindowIcon(generateAppIcon())
 
@@ -130,6 +133,18 @@ class Application(QApplication):
         border: 2px solid palette(light);
         /* background-color: palette(light); */}
         """)
+
+    self.styleHints().colorSchemeChanged.connect(self.onColorSchemeChanged)
+
+  def onColorSchemeChanged(self):
+    # the widgets keep their old colors until the style sheet is applied again
+    # (delayed, to be done once the new palette is set)
+    QTimer.singleShot(0, self.reloadStyleSheet)
+
+  def reloadStyleSheet(self):
+    styleSheet = self.styleSheet()
+    self.setStyleSheet('')
+    self.setStyleSheet(styleSheet)
 
 if __name__ == '__main__':
 
