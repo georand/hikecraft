@@ -7,7 +7,7 @@
 from pathlib import Path
 
 from PySide6.QtWidgets import (QApplication, QMainWindow, QMenuBar, QMenu,
-                               QStatusBar, QFileDialog,
+                               QFileDialog,
                                QWidget,     QSplitter,
                                QVBoxLayout, QLabel,
                                )
@@ -457,7 +457,6 @@ class MainWindow(QMainWindow):
     # status bar
     self.mapView.updateStatusBarLatLonZoom.connect(
       self.OnUpdateStatusBarLatLonZoom)
-    statusbar = QStatusBar(self)
     self.statusBar().setLayoutDirection(Qt.LeftToRight)
     self.statusBarLat = QLabel()
     self.statusBar().addPermanentWidget(self.statusBarLat, 0)
@@ -551,10 +550,10 @@ class MainWindow(QMainWindow):
 
     self.menuView = QMenu('&View',self.menuBar)
     self.menuView.addAction(self.actionGoto)
-    self.menuFile.addSeparator()
+    self.menuView.addSeparator()
     self.menuView.addAction(self.actionZoomIn)
     self.menuView.addAction(self.actionZoomOut)
-    self.menuFile.addSeparator()
+    self.menuView.addSeparator()
     self.menuView.addAction(self.actionShowProfileView)
     self.actionShowProfileView.setChecked(True)
     self.menuView.addAction(self.actionShowTreeView)
