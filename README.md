@@ -1,125 +1,131 @@
-![HikeCraft](./res/hikecraft.png)
-
 # HikeCraft
 
-**HikeCraft** helps hikers plan routes by pointing and clicking on a map.
+[![Latest release](https://img.shields.io/github/v/release/georand/hikecraft)](https://github.com/georand/hikecraft/releases/latest)
+![Python 3.14+](https://img.shields.io/badge/python-3.14%2B-blue)
+
+A desktop app to plan hikes: click your route on a topographic map, see its elevation profile and walking time, and print it as a PDF booklet.
+
+![HikeCraft main window and PDF booklet](./res/hikecraft.png)
+
+**[Download for Windows](https://github.com/georand/hikecraft/releases/latest/download/HikeCraft.zip)** · [Run from source](#run-from-source) · [Sample PDF booklet](./example/example.pdf)
 
 ## Features
 
-- Instant display of **elevation** changes along the route
-- Automatic hiking **time** estimation using [Tobler's hiking function](https://en.wikipedia.org/wiki/Tobler%27s_hiking_function)
-- Import and export route as **GPX**
-- Create **PDF booklet** with maps, elevation profiles and timing
-
-## Contents
-
-- [Installation](#installation)
-- [Initial Setup](#initial-setup)
-- [Navigating the Map](#navigating-the-map)
-- [Waypoints and Tracks](#waypoints-and-tracks)
-- [GPX Files](#gpx-files)
-- [PDF Hike Booklet](#pdf-hike-booklet)
-- [Acknowledgements](#acknowledgements)
+- **Route drawing:** create, extend, split, join and invert tracks directly on the map.
+- **Elevation profile:** it updates as you draw, using NASA elevation data.
+- **Walking time:** estimated with [Tobler's hiking function](https://en.wikipedia.org/wiki/Tobler%27s_hiking_function) and adjustable to your own pace.
+- **PDF booklet:** one page per track, with its map, profile, distance, ascent and time.
+- **GPX import and export:** exchange tracks and waypoints with GPS devices and other apps.
+- **Two map sources:** OpenTopoMap and OpenStreetMap, cached on your computer.
 
 ## Installation
 
-### Windows executable
+### Windows
 
-1. Download [HikeCraft.zip](https://github.com/georand/hikecraft/releases/latest/download/HikeCraft.zip) (all versions are on the [Releases page](https://github.com/georand/hikecraft/releases)).
-2. Extract the whole archive.
-3. Open the `HikeCraft` folder and run `HikeCraft.exe`.
+1. Download [HikeCraft.zip](https://github.com/georand/hikecraft/releases/latest/download/HikeCraft.zip) and extract the whole archive.
+2. Open the `HikeCraft` folder and run `HikeCraft.exe`.
 
-Keep the `res` and `example` folders next to `HikeCraft.exe`: they contain the help page and the example hike. No Python or uv needed.
+Keep the `res` and `example` folders next to `HikeCraft.exe`. There is nothing else to install.
 
-### From source
+### Run from source
 
-HikeCraft uses [uv](https://docs.astral.sh/uv/) to manage Python and its dependencies. You also need [Git](https://git-scm.com/).
-
-Install uv with pip:
-
-```bash
-pip install uv
-```
-
-Then run:
+You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python and the dependencies for you.
 
 ```bash
 git clone https://github.com/georand/hikecraft.git
 cd hikecraft
-uv sync --locked
 uv run hikecraft
 ```
 
-`uv sync --locked` installs the exact versions recorded in `uv.lock`.
+To open a file at startup: `uv run hikecraft my_hike.gpx`
 
-## Initial Setup
+## Quick start
 
-HikeCraft downloads and caches map tiles from [OpenTopoMap](https://opentopomap.org) or [OpenStreetMap](https://www.openstreetmap.org).
-
-Elevation data comes from NASA Earthdata and requires a free, one-time registration. On first launch, a popup asks for your credentials:
-
-![First launch popup](./res/firstTime.png)
-
-1. [Create a NASA Earthdata account](https://urs.earthdata.nasa.gov/users/new).
-2. Enter your username and password in the popup.
-3. Click **Verify**.
-4. Wait about 10 seconds for the green "credentials verified" message.
-5. Click **OK**.
+1. **Set up elevation data.** On first launch, HikeCraft asks for a [NASA Earthdata account](https://urs.earthdata.nasa.gov/users/new), which is free. Enter your username and password, then click **Verify**.
+2. **Create a starting point:** double-click the map.
+3. **Draw the route:** double-click the point, then click to add each waypoint. Press <kbd>Esc</kbd> to finish.
+4. **Read the profile** below the map. Click it to find a place on the map.
+5. **Save** the hike as GPX with <kbd>Ctrl</kbd>+<kbd>S</kbd>, or export the PDF booklet with <kbd>Ctrl</kbd>+<kbd>E</kbd>.
 
 > [!NOTE]
-> Without credentials, HikeCraft still works, but elevation profiles are flat and time estimates ignore elevation changes. You can add credentials later in **Edit > Settings > Elevation**.
+> You can skip the NASA account and add it later in **Edit > Settings > Elevation**. Until then, HikeCraft can't download elevation data, so the times of the routes you draw ignore climbs and descents.
 
-## Navigating the Map
+> [!WARNING]
+> The NASA password is stored on your computer without encryption. Use one that you don't use anywhere else.
 
-| Action | How |
-|---|---|
-| Scroll | Drag with the mouse |
-| Scroll in small steps | Arrow keys |
-| Scroll in large steps | <kbd>Ctrl</kbd> + arrow keys |
-| Zoom | Mouse wheel, or right-click > zoom in / zoom out |
-| Zoom on the map center | <kbd>+</kbd> / <kbd>-</kbd> |
-| Copy coordinates | Left-click the map > **Copy** (copies the map center) |
+## User guide
 
-Copied coordinates can be pasted into other software, such as Google Maps.
-
-## Waypoints and Tracks
-
-### Waypoints
+<details>
+<summary><b>Map navigation</b></summary>
 
 | Action | How |
 |---|---|
-| Create | Double-click the map |
-| Remove | Right-click > **Remove**, or hover and press <kbd>R</kbd> |
+| Move the map | Drag it, or use the arrow keys (<kbd>Ctrl</kbd> + arrows for larger steps) |
+| Zoom | Mouse wheel, or <kbd>+</kbd> / <kbd>-</kbd> |
+| Go to coordinates | <kbd>Ctrl</kbd>+<kbd>G</kbd> |
+| Copy the coordinates of the map center | <kbd>Ctrl</kbd>+<kbd>C</kbd> |
+| Reload missing map tiles and elevations | <kbd>F5</kbd> |
+
+</details>
+
+<details>
+<summary><b>Waypoints and tracks</b></summary>
+
+| Action | How |
+|---|---|
+| Create a waypoint | Double-click the map |
+| Extend a track | Double-click one of its ends, then click to add waypoints. Right-click or press <kbd>Esc</kbd> to finish |
+| Join two tracks | While extending a track, click the end of the other one |
+| Insert a waypoint | Right-click the track > **Insert point** |
 | Remove the selected waypoint | <kbd>Delete</kbd> |
-| Insert into a track | Right-click the track > **Insert** |
+| Split a track | Right-click a waypoint of the track > **Split track** |
+| Reverse a track | Right-click the track > **Invert track** |
+| Delete a track | Right-click the track > **Delete track** |
 
-### Drawing Tracks
+</details>
 
-1. Right-click a waypoint or a track end and select **Extend** (or double-click a track end).
-2. Left-click to add each new waypoint.
-3. Right-click or press <kbd>Esc</kbd> to finish.
+<details>
+<summary><b>Profile view</b></summary>
 
-### Editing Tracks
+The panel below the map describes the selected track:
 
-| Action | How |
-|---|---|
-| Delete | Right-click the track (on the map or in the left panel) > **Delete** |
-| Split | Right-click the split point > **Split** |
-| Join | While extending a track, left-click the end of another |
-| Invert | Right-click the track > **Invert** |
+- **Left, the whole track:** total distance, ascent, descent, estimated time and flat speed.
+- **Center, the profile:** distances below the curve, times above it, and the total time at the top right.
+- **Right, the selected waypoint:** coordinates, elevation, and the distance and time from the start.
 
-## GPX Files
+Click the profile to select the nearest waypoint and show it on the map. The <kbd>←</kbd> and <kbd>→</kbd> keys then move from one waypoint to the next.
 
-HikeCraft loads and saves waypoints and tracks in GPX format, compatible with GPS devices and other applications.
+To match your pace, change **Flat speed** on the left and press <kbd>Enter</kbd>. The times of all the tracks are recalculated.
 
-## PDF Hike Booklet
+</details>
 
-Select **File > Export** to create a booklet with each track's map and elevation profile on separate pages.
+<details>
+<summary><b>PDF booklet</b></summary>
 
-## Acknowledgements
+**File > Export as PDF** creates a booklet with one page per track:
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+<img src="./res/booklet.png" alt="Page of a PDF booklet with map, summary and elevation profile" width="500">
 
-OpenTopoMap map style © [OpenTopoMap](https://opentopomap.org) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)).
+</details>
 
-Elevation data courtesy of [NASA Earthdata](https://www.earthdata.nasa.gov).
+## Contributing
+
+Bug reports and ideas are welcome in the [issues](https://github.com/georand/hikecraft/issues). For a bug, please include your system, the HikeCraft version (**Help > About**) and, if possible, the GPX file.
+
+HikeCraft is written in Python with [PySide6](https://doc.qt.io/qtforpython-6/). To build the Windows executable:
+
+```bash
+uv run pyinstaller --clean --noconfirm hikecraft.spec
+```
+
+The result is `dist/HikeCraft.exe`. Copy the `res` and `example` folders next to it.
+
+## Credits
+
+- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+- Map style © [OpenTopoMap](https://opentopomap.org) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/))
+- Elevation data courtesy of [NASA Earthdata](https://www.earthdata.nasa.gov)
+
+## License
+
+HikeCraft is released under the [MIT License](./LICENSE). The map and elevation data keep their own licenses, listed above.
