@@ -50,9 +50,6 @@ To open a file at startup: `uv run hikecraft my_hike.gpx`
 > [!NOTE]
 > You can skip the NASA account and add it later in **Edit > Settings > Elevation**. Until then, HikeCraft can't download elevation data, so the times of the routes you draw ignore climbs and descents.
 
-> [!WARNING]
-> The NASA password is stored on your computer without encryption. Use one that you don't use anywhere else.
-
 ## User guide
 
 <details>
