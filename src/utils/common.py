@@ -18,7 +18,6 @@ debug = False
 
 logger = getLogger(APP_NAME+'_'+APP_VER)
 appDir = Path('.')
-dataDir = Path('.')
 configDir = Path('.')
 cacheDir = Path('.')
 

@@ -298,8 +298,20 @@ class MainWindow(QMainWindow):
       # discard the argument and start with the map only
       text = TEXT_BAD_FILE.format(html_escape(str(filePath)))
       MessageBoxWithOk(text, parent=self).exec()
-    elif filePath:
-      self.selectPosition(recentTrack)
+    elif recentTrack == '0': # nothing was selected
+      self.onSelectItem(None)
+    elif recentTrack.isdecimal():
+      # select the first marker of the track and focus the map on the track
+      trackIDs = self.treeView.getItemValueList()
+      if 0 < int(recentTrack) <= len(trackIDs):
+        marker = self.tracks.getMarkers(trackIDs[int(recentTrack) - 1])[0]
+        self.onSelectItem(marker)
+        if self.tracks.isPoint(marker.trackID):
+          # nothing to fit: center the map and keep the zoom
+          self.mapView.scene().goto(marker.latLon)
+        else:
+          # False: adapt the zoom and the position to this track only
+          self.mapView.displayTrack(marker.trackID, False)
 
     # set the DEM credentials
     if not self.getConfigValue('demAuth'):
@@ -695,17 +707,6 @@ class MainWindow(QMainWindow):
       return 0
     trackIDs = self.treeView.getItemValueList()
     return trackIDs.index(self.currentMarker.trackID) + 1
-
-  def selectPosition(self, position):
-    """
-    position: text saved from getSelectedPosition()
-    If it is not valid, the selection is not modified
-    """
-    trackIDs = self.treeView.getItemValueList()
-    if position == '0':
-      self.onSelectItem(None)
-    elif position.isdecimal() and int(position) <= len(trackIDs):
-      self.onTrackSelected(trackIDs[int(position) - 1])
 
   def loadFile(self, filePath):
     """

@@ -26,15 +26,6 @@ def checkConfig(config):
 
   common.configDir.mkdir(parents=True, exist_ok=True)
 
-  if common.config.getValue('dataDir'):
-    common.dataDir = Path(common.config.getValue('dataDir'))
-  else:
-    # first time
-    common.dataDir = Path(QStandardPaths.writableLocation(
-      QStandardPaths.StandardLocation.AppDataLocation)).expanduser() / APP_NAME_LOW
-    common.dataDir.mkdir(parents=True, exist_ok=True)
-    common.config.setValue('dataDir', common.dataDir)
-  
   if common.config.getValue('cacheDir'):
     common.cacheDir = Path(common.config.getValue('cacheDir'))
   else:
@@ -88,7 +79,7 @@ def setLogger(logLevel):
   common.logger.addHandler(consoleHandler)
 
   if logLevel == logging.DEBUG:
-    logFile = Path(common.dataDir) / f'{APP_NAME_LOW}_{APP_VER}.log'
+    logFile = common.configDir / f'{APP_NAME_LOW}_{APP_VER}.log'
     print("===========>",logFile)
     fileHandler = logging.FileHandler(logFile)
     fileHandler.setLevel(logging.DEBUG)

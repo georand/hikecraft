@@ -15,7 +15,6 @@ APP_AUTHOR = "georand"
 
 DEFAULT_CONFIG = {
   'LocalStorage':{
-    'dataDir': "",
     'cacheDir': "",
     'recentFile': "./example/example.gpx", # opened at the first start
     'recentTrack': "", # position in the list, 0: no selection, "": unknown
@@ -26,12 +25,12 @@ DEFAULT_CONFIG = {
     'trackWidth':           3,
     'markerWidth':          6,
   },
-  
+
   'StartValues':{
     'memorizePosition':        True,
     'center':                  "45.83267, 6.86518",
-    'geometry':                "50, 50, 1100, 800",
-    'mapSize':                 "1000, 550",
+    'geometry':                "50, 50, 1270, 950",
+    'mapSize':                 "1000, 700",
     'zoom':                    13, #15,
     'askSaveOnExit':           True,
     'openLastFileOnStart':     True,
