@@ -27,7 +27,6 @@ class Config(ConfigParser):
     elif not self.check():
       # e.g. new keys after an update: keep the existing values
       self.addMissingValues(DEFAULT_CONFIG)
-      self.saveConfig(self.configPath)
 
   def getSections(self):
     return self.sections()

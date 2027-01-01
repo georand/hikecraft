@@ -11,7 +11,6 @@ from argparse import ArgumentParser, RawTextHelpFormatter
 # from os.path import (exists as ospath_exists, dirname as ospath_dirname,
 #                      abspath as ospath_abspath, join as ospath_join,)
 from pathlib import Path
-from shutil import copy as sh_copy
 import logging
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QLabel
@@ -23,46 +22,27 @@ from settings import *
 from utils.config import Config
 from gui.mainwindow import MainWindow
 
-def isPyinstaller() -> bool:
-    return getattr(sys, "frozen", False)
+def checkConfig(config):
 
-def initialSettings():
-
-  if isPyinstaller():
-    # the directories res and example are provided next to the executable
-    common.appDir = Path(sys.executable).resolve().parent
-  else:
-    common.appDir = Path(__file__).resolve().parent.parent
-
-  common.dataDir = Path(QStandardPaths.writableLocation(
-    QStandardPaths.StandardLocation.AppDataLocation)).expanduser() / APP_NAME_LOW
-  common.dataDir.mkdir(parents=True, exist_ok=True)
-
-  common.configDir = Path(QStandardPaths.writableLocation(
-    QStandardPaths.StandardLocation.ConfigLocation)).expanduser() / APP_NAME_LOW
   common.configDir.mkdir(parents=True, exist_ok=True)
 
-  common.cacheDir = Path(QStandardPaths.writableLocation(
-    QStandardPaths.StandardLocation.CacheLocation)).expanduser() / APP_NAME_LOW
-  common.cacheDir.mkdir(parents=True, exist_ok=True)
-
-  firstTime =  not (common.configDir / CONFIG_FILE).exists()
-
-  # copy example file to data dir
-  exampleFile = None
-  if firstTime:
-    src = common.appDir / EXAMPLE_DIR / EXAMPLE_FILE
-    dest = common.dataDir / EXAMPLE_FILE
-    try:
-      sh_copy(src, dest)
-      exampleFile = dest
-    except OSError:
-      pass # no example: start with the map only
-
-  return exampleFile
-
-
-def checkConfig(config):
+  if common.config.getValue('dataDir'):
+    common.dataDir = Path(common.config.getValue('dataDir'))
+  else:
+    # first time
+    common.dataDir = Path(QStandardPaths.writableLocation(
+      QStandardPaths.StandardLocation.AppDataLocation)).expanduser() / APP_NAME_LOW
+    common.dataDir.mkdir(parents=True, exist_ok=True)
+    common.config.setValue('dataDir', common.dataDir)
+  
+  if common.config.getValue('cacheDir'):
+    common.cacheDir = Path(common.config.getValue('cacheDir'))
+  else:
+    # first time
+    common.cacheDir = Path(QStandardPaths.writableLocation(
+      QStandardPaths.StandardLocation.CacheLocation)).expanduser() / APP_NAME_LOW
+    common.cacheDir.mkdir(parents=True, exist_ok=True)
+    common.config.setValue('cacheDir', common.cacheDir)
 
   l = list(MAP_SOURCES.keys())
   if not config.getValue('mapSource') in l:
@@ -161,21 +141,19 @@ def main():
 
   args = parseArguments()
 
-  exampleFile = initialSettings()
+  if getattr(sys, "frozen", False):
+    # pyinstaller exe file
+    common.appDir = Path(sys.executable).resolve().parent
+  else:
+    # running from source
+    common.appDir = Path(__file__).resolve().parent.parent
+
+  common.configDir = Path(QStandardPaths.writableLocation(
+    QStandardPaths.StandardLocation.ConfigLocation)).expanduser() / APP_NAME_LOW
 
   common.config = Config(common.configDir,CONFIG_FILE)
 
   checkConfig(common.config)
-
-  if not common.config.getValue('dataDir'):
-    common.config.setValue('dataDir', common.dataDir)
-  else:
-    common.dataDir = Path(common.config.getValue('dataDir'))
-
-  if not common.config.getValue('cacheDir'):
-    common.config.setValue('cacheDir', common.cacheDir)
-  else:
-    common.cacheDir = Path(common.config.getValue('cacheDir'))
 
   if args.debug:
     common.debug = True
@@ -189,7 +167,7 @@ def main():
 
   app = Application()
 
-  app.mainWindow = MainWindow(args.filePath, exampleFile)
+  app.mainWindow = MainWindow(args.filePath)
 
   app.mainWindow.initialize()
 

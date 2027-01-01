@@ -52,14 +52,12 @@ class MainWindow(QMainWindow):
   trackJoin= Signal(object, object)
   flatSpeedChanged = Signal(float)
 
-  def __init__(self, filePath, exampleFile=None, parent=None):
+  def __init__(self, filePath, parent=None):
     """
     filePath: file given as argument
-    exampleFile: file to load at the first start, if there is no argument
     """
     super().__init__(parent)
     self.argumentFile = filePath
-    self.initialFile = exampleFile
 
     self.tracks = Tracks()
     self.currentMarker = None
@@ -281,21 +279,21 @@ class MainWindow(QMainWindow):
   def onFinalizeInitialization(self):
     # load the file passed through argument, or else the last opened file
     if self.argumentFile is not None:
-      if not self.loadFile(self.argumentFile):
-        # discard the argument and start with the map only
-        text = TEXT_BAD_FILE.format(html_escape(str(self.argumentFile)))
-        MessageBoxWithOk(text, parent=self).exec()
+      filePath = self.argumentFile
+    elif common.config.getValue('openLastFileOnStart'):
+      # not getValue(), which would split a path containing a comma
+      filePath = common.config.get('LocalStorage', 'recentFile')
+      if filePath:
+        # relative to appDir for the example, absolute for the other files
+        filePath = common.appDir / filePath
+        if not filePath.is_file():
+          filePath = None # missing file: start with the map only
     else:
-      if ( not self.initialFile
-           and common.config.getValue('openLastFileOnStart') ):
-        # not getValue(), which would split a path containing a comma
-        self.initialFile = common.config.get('LocalStorage', 'recentFile')
-
-      if self.initialFile:
-        path = Path(self.initialFile)
-        if  path.exists():
-          self.loadFile(path)
-          self.initialFile = None
+      filePath = None
+    if filePath and not self.loadFile(filePath):
+      # discard the argument and start with the map only
+      text = TEXT_BAD_FILE.format(html_escape(str(filePath)))
+      MessageBoxWithOk(text, parent=self).exec()
 
     # set the DEM credentials
     if not self.getConfigValue('demAuth'):
@@ -691,6 +689,8 @@ class MainWindow(QMainWindow):
       return False
     for trackID in trackIDList:
       self.treeView.appendItem(trackID)
+    # same order as in the list
+    self.tracks.reorderTracks(self.treeView.getItemValueList())
     self.updateTreeWidth(shrink=True)
 
     self.onTrackSelected(trackID)

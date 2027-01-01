@@ -17,7 +17,7 @@ DEFAULT_CONFIG = {
   'LocalStorage':{
     'dataDir': "",
     'cacheDir': "",
-    'recentFile': "",
+    'recentFile': "./example/example.gpx", # opened at the first start
   },
   'Appearance':{
     'unselectedTrackColor': "#FC7307",
@@ -29,8 +29,8 @@ DEFAULT_CONFIG = {
   'StartValues':{
     'memorizePosition':        True,
     'center':                  "45.83267, 6.86518",
-    'geometry':                "200, 50, 1400, 950",
-    'mapSize':                 "1200, 700",
+    'geometry':                "50, 50, 1100, 800",
+    'mapSize':                 "1000, 550",
     'zoom':                    13, #15,
     'askSaveOnExit':           True,
     'openLastFileOnStart':     True,
@@ -109,10 +109,8 @@ TIME_MARK_SPACE = 5 # in characters
 #####################################################################
 
 RESOURCE_DIR = "./res"
-EXAMPLE_DIR = "./example"
 CONFIG_FILE = APP_NAME_LOW + ".ini"
 HELP_FILE = "help.html"
-EXAMPLE_FILE = "example.gpx"
 
 ###########################################################################
 

@@ -58,7 +58,7 @@ class TreeView(QTreeView):
     model = TreeModel()
     self.points = QStandardItem("Points")
     self.tracks = QStandardItem("Tracks")
-    for e in [self.points, self.tracks]:
+    for e in [self.tracks, self.points]: # display order
       e.setFlags(self.points.flags() & ~Qt.ItemIsEditable
                  & ~Qt.ItemIsDragEnabled)
       e.setData(0, Qt.UserRole)
