@@ -196,14 +196,31 @@ class Cache():
       filePath.unlink()
 
   def clean(self):
+    # remove the least recently used tiles if the cache exceeds its max size
     with Cache.cleanLock: # only one thread cleans at a time
       self._clean()
 
-  def _clean(self):
+  def clear(self):
+    # remove all the tiles
+    with Cache.cleanLock:
+      for _, _, p in self._getFiles():
+        try:
+          p.unlink()
+        except OSError: # in use or already removed
+          pass
+
+  def getSize(self):
+    # size of the tiles in bytes
+    return sum(size for _, size, _ in self._getFiles())
+
+  def _getFiles(self):
+    # return a list of (last access, size, path)
     # only the tiles: the directory can contain other files
     prefixes = tuple(source['name'] + '_' for source in
                      (*MAP_SOURCES.values(), *DEM_SOURCES.values()))
-    files, dirSize = [], 0
+    files = []
+    if not self.path.is_dir(): # removed by the user
+      return files
     for p in self.path.iterdir():
       # ignore the files being written
       if not p.name.startswith(prefixes) or p.suffix == '.part':
@@ -213,7 +230,11 @@ class Cache():
       except OSError: # removed by another thread in the meantime
         continue
       files.append((stat.st_mtime, stat.st_size, p))
-      dirSize += stat.st_size
+    return files
+
+  def _clean(self):
+    files = self._getFiles()
+    dirSize = sum(size for _, size, _ in files)
 
     # remove the least recently used files, but keep at least two of them
     files.sort(key=lambda f: f[0], reverse=True)

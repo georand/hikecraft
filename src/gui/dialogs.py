@@ -248,13 +248,24 @@ class Settings(QDialog):
 
     page = self.page['LocalStorage']
     self.cacheDir = TextEdit(readOnly=True)
+    self.clearCacheButton = QPushButton('C&lear cache')
+    self.clearCacheButton.setSizePolicy(fixedSizePolicy)
+    self.clearCacheButton.setToolTip(
+      "The maps and elevations will be downloaded again when needed")
+    self.clearCacheButton.clicked.connect(self.onClearCache)
+    self.cacheSize = QLabel()
+    cacheLayout = QHBoxLayout()
+    cacheLayout.setSpacing(10)
+    cacheLayout.addWidget(self.clearCacheButton)
+    cacheLayout.addWidget(self.cacheSize, 1)
     self.openLastFile = QCheckBox("Reopen the last file at startup")
     layout = page.layout()
     layout.setVerticalSpacing(5)
     layout.addWidget(QLabel("Cache directory:"), 0, 0)
     layout.addWidget(self.cacheDir, 1, 0)
-    layout.addWidget(self.openLastFile, 2, 0)
-    layout.setRowStretch(3, 2)
+    layout.addLayout(cacheLayout, 2, 0)
+    layout.addWidget(self.openLastFile, 3, 0)
+    layout.setRowStretch(4, 2)
 
     page = self.page['Appearance']
     self.selectedTrackColor = QLineEdit()
@@ -438,6 +449,18 @@ class Settings(QDialog):
     mapSource = MAP_SOURCES[mapKey]
     self.zoom.setRange(mapSource['minZoom'], mapSource['maxZoom'])
 
+  def onClearCache(self):
+    # the directory is shared by the map and elevation tiles
+    QApplication.setOverrideCursor(Qt.WaitCursor)
+    self.mainWindow.mapTiles.cache.clear()
+    self.updateCacheSize()
+    QApplication.restoreOverrideCursor()
+
+  def updateCacheSize(self):
+    size = self.mainWindow.mapTiles.cache.getSize()
+    self.cacheSize.setText(f"{size/1024/1024:.1f} MB used")
+    self.clearCacheButton.setEnabled(size > 0)
+
   def onDemAuthChanged(self):
     self.verifyLayout.setCurrentIndex(0)
 
@@ -467,6 +490,7 @@ class Settings(QDialog):
     # LocalStorage
     self.cacheDir.setText(str(common.cacheDir))
     self.cacheDir.setToolTip(str(common.cacheDir))
+    self.updateCacheSize()
     self.openLastFile.setChecked(config.getValue('openLastFileOnStart'))
 
     # Appearance
