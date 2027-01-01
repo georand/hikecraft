@@ -1,222 +1,962 @@
 <?xml version='1.0' encoding='utf-8'?>
-<gpx version="1.0">
+<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:hikecraft="https://github.com/georand/hikecraft" version="1.1" creator="HikeCraft 1.0">
+  <wpt lat="44.90350" lon="5.50930">
+    <ele>1664</ele>
+    <name>2eme Fontaine du Play</name>
+  </wpt>
   <wpt lat="44.82698" lon="5.48280">
+    <ele>1603</ele>
     <name>Cabane de Pré Peyret</name>
-    <ele>1604</ele>
+  </wpt>
+  <wpt lat="44.72756" lon="5.49018">
+    <ele>1765</ele>
+    <name>Cabanes de Chatillon</name>
+  </wpt>
+  <wpt lat="44.74637" lon="5.46413">
+    <ele>1967</ele>
+    <name>Cairn de Malcollet</name>
+  </wpt>
+  <wpt lat="44.98468" lon="5.50587">
+    <ele>1373</ele>
+    <name>Carette</name>
   </wpt>
   <wpt lat="44.88466" lon="5.50739">
-    <name>Carrefour de la Chau</name>
     <ele>1629</ele>
+    <name>Carrefour de la Chau</name>
+  </wpt>
+  <wpt lat="44.69501" lon="5.48520">
+    <ele>579</ele>
+    <name>Chatillon en Diois</name>
+  </wpt>
+  <wpt lat="45.03117" lon="5.52694">
+    <ele>1105</ele>
+    <name>Corrençon</name>
+  </wpt>
+  <wpt lat="45.03125" lon="5.52699">
+    <ele>1105</ele>
+    <name>Corrençon</name>
+  </wpt>
+  <wpt lat="44.75667" lon="5.36280">
+    <ele>391</ele>
+    <name>Die</name>
   </wpt>
   <wpt lat="44.85700" lon="5.51000">
-    <name>Fontaine de Bonnevau</name>
     <ele>1702</ele>
+    <name>Fontaine de Bonnevau</name>
   </wpt>
   <wpt lat="44.88854" lon="5.50971">
-    <name>Fontaine de Chau</name>
     <ele>1617</ele>
+    <name>Fontaine de Chau</name>
   </wpt>
   <wpt lat="44.87131" lon="5.50894">
-    <name>Fontaine de Serrons</name>
     <ele>1690</ele>
+    <name>Fontaine de Serrons</name>
+  </wpt>
+  <wpt lat="44.92278" lon="5.48361">
+    <ele>1490</ele>
+    <name>Fontaine de Tiolache</name>
+  </wpt>
+  <wpt lat="44.79352" lon="5.46923">
+    <ele>1628</ele>
+    <name>Fontaine des Bachassons</name>
   </wpt>
   <wpt lat="44.82570" lon="5.48230">
-    <name>Fontaine des Endettés</name>
     <ele>1605</ele>
+    <name>Fontaine des Endettés</name>
   </wpt>
   <wpt lat="44.84690" lon="5.51900">
-    <name>Fontaine du Pas des Bachassons</name>
     <ele>1909</ele>
+    <name>Fontaine du Pas des Bachassons</name>
+  </wpt>
+  <wpt lat="44.92228" lon="5.50914">
+    <ele>1742</ele>
+    <name>Fontaine du Play</name>
+  </wpt>
+  <wpt lat="44.77721" lon="5.47036">
+    <ele>1696</ele>
+    <name>Grange de St Roman</name>
+  </wpt>
+  <wpt lat="44.79266" lon="5.48050">
+    <ele>1598</ele>
+    <name>Jasneuf</name>
   </wpt>
   <wpt lat="44.85212" lon="5.48965">
+    <ele>1576</ele>
     <name>La grande Cabane</name>
-    <ele>1567</ele>
+  </wpt>
+  <wpt lat="45.12824" lon="5.58868">
+    <ele>1017</ele>
+    <name>Lans en Vercors</name>
   </wpt>
   <wpt lat="44.80958" lon="5.45567">
-    <name>Le Château</name>
     <ele>1047</ele>
+    <name>Le Château</name>
   </wpt>
   <wpt lat="44.86976" lon="5.52665">
+    <ele>2322</ele>
     <name>Le Grand Veymont</name>
-    <ele>2326</ele>
+  </wpt>
+  <wpt lat="45.09440" lon="5.60262">
+    <ele>1452</ele>
+    <name>Les Allières</name>
   </wpt>
   <wpt lat="44.88146" lon="5.52308">
+    <ele>1905</ele>
     <name>Pas de la Ville</name>
-    <ele>1922</ele>
   </wpt>
   <wpt lat="44.85700" lon="5.52034">
-    <name>Pas des Chattons</name>
     <ele>1836</ele>
+    <name>Pas des Chattons</name>
+  </wpt>
+  <wpt lat="45.05938" lon="5.57627">
+    <ele>1238</ele>
+    <name>Pont de l'Amour</name>
+  </wpt>
+  <wpt lat="44.94984" lon="5.47499">
+    <ele>1388</ele>
+    <name>Pot du Play</name>
+  </wpt>
+  <wpt lat="44.92580" lon="5.49020">
+    <ele>1560</ele>
+    <name>Refuge de Tiolache</name>
+  </wpt>
+  <wpt lat="44.91067" lon="5.50210">
+    <ele>1616</ele>
+    <name>Refuge de la Jasse du Play</name>
   </wpt>
   <wpt lat="44.80926" lon="5.47618">
+    <ele>1643</ele>
     <name>Tête du Pison</name>
-    <ele>1647</ele>
   </wpt>
   <trk>
-    <name>Grand Veymont</name> 
+    <name>Lans - Corrençon</name>
     <trkseg>
-      <trkpt lat="44.88849" lon="5.50978">
-        <ele>1619</ele>
+      <trkpt lat="45.12820" lon="5.58889">
+        <ele>1017</ele>
+        <time>2000-01-01T00:00:00Z</time>
+        <extensions>
+          <hikecraft:km>0.000</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.88639" lon="5.50765">
+      <trkpt lat="45.12603" lon="5.60028">
+        <ele>1050</ele>
+        <time>2000-01-01T00:13:58Z</time>
+        <extensions>
+          <hikecraft:km>0.925</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.12445" lon="5.59825">
+        <ele>1105</ele>
+        <time>2000-01-01T00:21:05Z</time>
+        <extensions>
+          <hikecraft:km>1.163</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.12344" lon="5.59971">
+        <ele>1168</ele>
+        <time>2000-01-01T00:29:33Z</time>
+        <extensions>
+          <hikecraft:km>1.323</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.11799" lon="5.59803">
+        <ele>1294</ele>
+        <time>2000-01-01T00:46:23Z</time>
+        <extensions>
+          <hikecraft:km>1.943</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.11305" lon="5.59935">
+        <ele>1269</ele>
+        <time>2000-01-01T00:52:45Z</time>
+        <extensions>
+          <hikecraft:km>2.501</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.10820" lon="5.60337">
+        <ele>1279</ele>
+        <time>2000-01-01T01:01:34Z</time>
+        <extensions>
+          <hikecraft:km>3.126</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.09440" lon="5.60262">
+        <ele>1452</ele>
+        <time>2000-01-01T01:31:56Z</time>
+        <extensions>
+          <hikecraft:km>4.661</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.09239" lon="5.60062">
+        <ele>1450</ele>
+        <time>2000-01-01T01:35:28Z</time>
+        <extensions>
+          <hikecraft:km>4.934</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.08890" lon="5.60265">
+        <ele>1485</ele>
+        <time>2000-01-01T01:42:58Z</time>
+        <extensions>
+          <hikecraft:km>5.354</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.08617" lon="5.60570">
+        <ele>1531</ele>
+        <time>2000-01-01T01:50:47Z</time>
+        <extensions>
+          <hikecraft:km>5.740</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.08484" lon="5.60352">
+        <ele>1525</ele>
+        <time>2000-01-01T01:53:32Z</time>
+        <extensions>
+          <hikecraft:km>5.966</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.08326" lon="5.60222">
+        <ele>1517</ele>
+        <time>2000-01-01T01:55:53Z</time>
+        <extensions>
+          <hikecraft:km>6.169</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.07898" lon="5.60176">
+        <ele>1538</ele>
+        <time>2000-01-01T02:03:19Z</time>
+        <extensions>
+          <hikecraft:km>6.647</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.07456" lon="5.60035">
+        <ele>1549</ele>
+        <time>2000-01-01T02:10:34Z</time>
+        <extensions>
+          <hikecraft:km>7.150</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.07379" lon="5.59653">
+        <ele>1535</ele>
+        <time>2000-01-01T02:14:06Z</time>
+        <extensions>
+          <hikecraft:km>7.461</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.07229" lon="5.59358">
+        <ele>1537</ele>
+        <time>2000-01-01T02:18:00Z</time>
+        <extensions>
+          <hikecraft:km>7.747</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.07053" lon="5.59410">
+        <ele>1534</ele>
+        <time>2000-01-01T02:20:32Z</time>
+        <extensions>
+          <hikecraft:km>7.947</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.07065" lon="5.59096">
+        <ele>1501</ele>
+        <time>2000-01-01T02:24:15Z</time>
+        <extensions>
+          <hikecraft:km>8.194</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.06825" lon="5.59002">
+        <ele>1516</ele>
+        <time>2000-01-01T02:28:42Z</time>
+        <extensions>
+          <hikecraft:km>8.471</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.06648" lon="5.58545">
+        <ele>1504</ele>
+        <time>2000-01-01T02:33:38Z</time>
+        <extensions>
+          <hikecraft:km>8.880</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.06372" lon="5.58424">
+        <ele>1481</ele>
+        <time>2000-01-01T02:37:30Z</time>
+        <extensions>
+          <hikecraft:km>9.201</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.06176" lon="5.58773">
+        <ele>1498</ele>
+        <time>2000-01-01T02:43:02Z</time>
+        <extensions>
+          <hikecraft:km>9.551</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05758" lon="5.59127">
+        <ele>1501</ele>
+        <time>2000-01-01T02:50:24Z</time>
+        <extensions>
+          <hikecraft:km>10.092</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05725" lon="5.58895">
+        <ele>1495</ele>
+        <time>2000-01-01T02:52:36Z</time>
+        <extensions>
+          <hikecraft:km>10.278</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05492" lon="5.59093">
+        <ele>1490</ele>
+        <time>2000-01-01T02:56:24Z</time>
+        <extensions>
+          <hikecraft:km>10.580</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05317" lon="5.58942">
+        <ele>1483</ele>
+        <time>2000-01-01T02:59:08Z</time>
+        <extensions>
+          <hikecraft:km>10.808</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05268" lon="5.58785">
+        <ele>1466</ele>
+        <time>2000-01-01T03:01:07Z</time>
+        <extensions>
+          <hikecraft:km>10.943</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05435" lon="5.58325">
+        <ele>1401</ele>
+        <time>2000-01-01T03:07:47Z</time>
+        <extensions>
+          <hikecraft:km>11.349</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05763" lon="5.58092">
+        <ele>1333</ele>
+        <time>2000-01-01T03:14:39Z</time>
+        <extensions>
+          <hikecraft:km>11.756</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05950" lon="5.57709">
+        <ele>1262</ele>
+        <time>2000-01-01T03:21:26Z</time>
+        <extensions>
+          <hikecraft:km>12.122</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05690" lon="5.57887">
+        <ele>1241</ele>
+        <time>2000-01-01T03:25:14Z</time>
+        <extensions>
+          <hikecraft:km>12.443</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05606" lon="5.57787">
+        <ele>1238</ele>
+        <time>2000-01-01T03:26:44Z</time>
+        <extensions>
+          <hikecraft:km>12.566</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05685" lon="5.57619">
+        <ele>1259</ele>
+        <time>2000-01-01T03:30:05Z</time>
+        <extensions>
+          <hikecraft:km>12.724</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05585" lon="5.56818">
+        <ele>1237</ele>
+        <time>2000-01-01T03:37:38Z</time>
+        <extensions>
+          <hikecraft:km>13.363</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05144" lon="5.57064">
+        <ele>1330</ele>
+        <time>2000-01-01T03:50:40Z</time>
+        <extensions>
+          <hikecraft:km>13.889</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.05248" lon="5.56118">
+        <ele>1237</ele>
+        <time>2000-01-01T04:01:33Z</time>
+        <extensions>
+          <hikecraft:km>14.641</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04850" lon="5.55230">
+        <ele>1131</ele>
+        <time>2000-01-01T04:13:43Z</time>
+        <extensions>
+          <hikecraft:km>15.466</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04782" lon="5.55543">
+        <ele>1124</ele>
+        <time>2000-01-01T04:16:50Z</time>
+        <extensions>
+          <hikecraft:km>15.724</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04684" lon="5.55449">
+        <ele>1127</ele>
+        <time>2000-01-01T04:18:44Z</time>
+        <extensions>
+          <hikecraft:km>15.855</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04465" lon="5.55863">
+        <ele>1131</ele>
+        <time>2000-01-01T04:24:20Z</time>
+        <extensions>
+          <hikecraft:km>16.262</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04111" lon="5.55083">
+        <ele>1162</ele>
+        <time>2000-01-01T04:35:36Z</time>
+        <extensions>
+          <hikecraft:km>16.990</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04266" lon="5.54856">
+        <ele>1139</ele>
+        <time>2000-01-01T04:38:50Z</time>
+        <extensions>
+          <hikecraft:km>17.238</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04167" lon="5.54808">
+        <ele>1133</ele>
+        <time>2000-01-01T04:40:08Z</time>
+        <extensions>
+          <hikecraft:km>17.353</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04261" lon="5.54489">
+        <ele>1114</ele>
+        <time>2000-01-01T04:43:23Z</time>
+        <extensions>
+          <hikecraft:km>17.625</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04186" lon="5.54225">
+        <ele>1093</ele>
+        <time>2000-01-01T04:46:18Z</time>
+        <extensions>
+          <hikecraft:km>17.847</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.04098" lon="5.53908">
+        <ele>1096</ele>
+        <time>2000-01-01T04:50:01Z</time>
+        <extensions>
+          <hikecraft:km>18.115</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.03644" lon="5.53388">
+        <ele>1090</ele>
+        <time>2000-01-01T04:58:24Z</time>
+        <extensions>
+          <hikecraft:km>18.765</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.03385" lon="5.53310">
+        <ele>1097</ele>
+        <time>2000-01-01T05:02:39Z</time>
+        <extensions>
+          <hikecraft:km>19.058</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.03344" lon="5.53132">
+        <ele>1094</ele>
+        <time>2000-01-01T05:04:29Z</time>
+        <extensions>
+          <hikecraft:km>19.206</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.03297" lon="5.53160">
+        <ele>1096</ele>
+        <time>2000-01-01T05:05:21Z</time>
+        <extensions>
+          <hikecraft:km>19.263</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.03101" lon="5.52915">
+        <ele>1102</ele>
+        <time>2000-01-01T05:09:30Z</time>
+        <extensions>
+          <hikecraft:km>19.553</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.03125" lon="5.52699">
+        <ele>1105</ele>
+        <time>2000-01-01T05:11:56Z</time>
+        <extensions>
+          <hikecraft:km>19.725</hikecraft:km>
+        </extensions>
+      </trkpt>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Corrençon - Chau</name>
+    <trkseg>
+      <trkpt lat="45.03117" lon="5.52694">
+        <ele>1105</ele>
+        <time>2000-01-01T00:00:00Z</time>
+        <extensions>
+          <hikecraft:km>0.000</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.02814" lon="5.52677">
+        <ele>1122</ele>
+        <time>2000-01-01T00:05:21Z</time>
+        <extensions>
+          <hikecraft:km>0.337</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.02461" lon="5.51838">
+        <ele>1143</ele>
+        <time>2000-01-01T00:16:36Z</time>
+        <extensions>
+          <hikecraft:km>1.104</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.01012" lon="5.50903">
+        <ele>1226</ele>
+        <time>2000-01-01T00:44:25Z</time>
+        <extensions>
+          <hikecraft:km>2.874</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="45.00624" lon="5.51168">
+        <ele>1237</ele>
+        <time>2000-01-01T00:51:20Z</time>
+        <extensions>
+          <hikecraft:km>3.353</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.98885" lon="5.50317">
+        <ele>1340</ele>
+        <time>2000-01-01T01:23:52Z</time>
+        <extensions>
+          <hikecraft:km>5.398</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.98287" lon="5.50718">
+        <ele>1402</ele>
+        <time>2000-01-01T01:37:02Z</time>
+        <extensions>
+          <hikecraft:km>6.133</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.97341" lon="5.49877">
+        <ele>1412</ele>
+        <time>2000-01-01T01:54:04Z</time>
+        <extensions>
+          <hikecraft:km>7.375</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.97162" lon="5.48108">
+        <ele>1336</ele>
+        <time>2000-01-01T02:10:01Z</time>
+        <extensions>
+          <hikecraft:km>8.780</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.96136" lon="5.47614">
+        <ele>1340</ele>
+        <time>2000-01-01T02:26:16Z</time>
+        <extensions>
+          <hikecraft:km>9.985</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.94832" lon="5.47456">
+        <ele>1420</ele>
+        <time>2000-01-01T02:49:47Z</time>
+        <extensions>
+          <hikecraft:km>11.440</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.93549" lon="5.50198">
         <ele>1621</ele>
-        <time>2026-12-29T00:03:00.000Z</time>
-        <extensions km="0.287" />
+        <time>2000-01-01T03:35:02Z</time>
+        <extensions>
+          <hikecraft:km>14.025</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.88463" lon="5.50735">
-        <ele>1629</ele>
-        <time>2026-12-29T00:06:00.000Z</time>
-        <extensions km="0.484" />
+      <trkpt lat="44.92672" lon="5.49465">
+        <ele>1572</ele>
+        <time>2000-01-01T03:48:00Z</time>
+        <extensions>
+          <hikecraft:km>15.157</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.88162" lon="5.51684">
-        <ele>1773</ele>
-        <time>2026-12-29T00:26:00.000Z</time>
-        <extensions km="1.303" />
+      <trkpt lat="44.92234" lon="5.50219">
+        <ele>1663</ele>
+        <time>2000-01-01T04:03:31Z</time>
+        <extensions>
+          <hikecraft:km>15.926</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.88146" lon="5.52308">
-        <ele>1922</ele>
-        <time>2026-12-29T00:44:00.000Z</time>
-        <extensions km="1.794" />
+      <trkpt lat="44.91610" lon="5.49916">
+        <ele>1607</ele>
+        <time>2000-01-01T04:12:31Z</time>
+        <extensions>
+          <hikecraft:km>16.659</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.87955" lon="5.52301">
-        <ele>2038</ele>
-        <time>2026-12-29T01:03:00.000Z</time>
-        <extensions km="2.007" />
+      <trkpt lat="44.91135" lon="5.50156">
+        <ele>1616</ele>
+        <time>2000-01-01T04:20:25Z</time>
+        <extensions>
+          <hikecraft:km>17.219</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.90971" lon="5.50473">
+        <ele>1625</ele>
+        <time>2000-01-01T04:24:59Z</time>
+        <extensions>
+          <hikecraft:km>17.528</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.89125" lon="5.50519">
+        <ele>1600</ele>
+        <time>2000-01-01T04:51:12Z</time>
+        <extensions>
+          <hikecraft:km>19.581</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.88846" lon="5.50952">
+        <ele>1615</ele>
+        <time>2000-01-01T04:58:05Z</time>
+        <extensions>
+          <hikecraft:km>20.041</hikecraft:km>
+        </extensions>
+      </trkpt>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Chau - Grand Veymont - Chateau</name>
+    <trkseg>
+      <trkpt lat="44.88822" lon="5.50943">
+        <ele>1618</ele>
+        <time>2000-01-01T00:00:00Z</time>
+        <extensions>
+          <hikecraft:km>0.000</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.88461" lon="5.50681">
+        <ele>1626</ele>
+        <time>2000-01-01T00:06:23Z</time>
+        <extensions>
+          <hikecraft:km>0.450</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.88140" lon="5.52295">
+        <ele>1925</ele>
+        <time>2000-01-01T00:45:16Z</time>
+        <extensions>
+          <hikecraft:km>1.770</hikecraft:km>
+        </extensions>
       </trkpt>
       <trkpt lat="44.87743" lon="5.52213">
         <ele>2103</ele>
-        <time>2026-12-29T01:11:00.000Z</time>
-        <extensions km="2.252" />
+        <time>2000-01-01T01:09:18Z</time>
+        <extensions>
+          <hikecraft:km>2.217</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.87443" lon="5.52485">
-        <ele>2223</ele>
-        <time>2026-12-29T01:26:00.000Z</time>
-        <extensions km="2.649" />
+      <trkpt lat="44.87305" lon="5.52560">
+        <ele>2249</ele>
+        <time>2000-01-01T01:27:53Z</time>
+        <extensions>
+          <hikecraft:km>2.774</hikecraft:km>
+        </extensions>
       </trkpt>
       <trkpt lat="44.86976" lon="5.52665">
         <ele>2326</ele>
-        <time>2026-12-29T01:39:00.000Z</time>
-        <extensions km="3.187" />
+        <time>2000-01-01T01:38:09Z</time>
+        <extensions>
+          <hikecraft:km>3.149</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.86031" lon="5.52101">
-        <ele>1982</ele>
-        <time>2026-12-29T02:09:00.000Z</time>
-        <extensions km="4.327" />
+      <trkpt lat="44.86907" lon="5.52521">
+        <ele>2292</ele>
+        <time>2000-01-01T01:41:13Z</time>
+        <extensions>
+          <hikecraft:km>3.286</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.85711" lon="5.52240">
-        <ele>1877</ele>
-        <time>2026-12-29T02:18:00.000Z</time>
-        <extensions km="4.699" />
+      <trkpt lat="44.86491" lon="5.52363">
+        <ele>2208</ele>
+        <time>2000-01-01T01:49:32Z</time>
+        <extensions>
+          <hikecraft:km>3.765</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.85700" lon="5.52038">
-        <ele>1837</ele>
-        <time>2026-12-29T02:21:00.000Z</time>
-        <extensions km="4.859" />
+      <trkpt lat="44.86035" lon="5.52099">
+        <ele>1983</ele>
+        <time>2000-01-01T02:11:11Z</time>
+        <extensions>
+          <hikecraft:km>4.313</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.85920" lon="5.51162">
-        <ele>1722</ele>
-        <time>2026-12-29T02:32:00.000Z</time>
-        <extensions km="5.591" />
+      <trkpt lat="44.85785" lon="5.52299">
+        <ele>1888</ele>
+        <time>2000-01-01T02:19:41Z</time>
+        <extensions>
+          <hikecraft:km>4.632</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.85726" lon="5.50055">
-        <ele>1612</ele>
-        <time>2026-12-29T02:44:00.000Z</time>
-        <extensions km="6.490" />
+      <trkpt lat="44.85642" lon="5.52231">
+        <ele>1871</ele>
+        <time>2000-01-01T02:21:56Z</time>
+        <extensions>
+          <hikecraft:km>4.800</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.85461" lon="5.49166">
+      <trkpt lat="44.85917" lon="5.51139">
+        <ele>1719</ele>
+        <time>2000-01-01T02:37:18Z</time>
+        <extensions>
+          <hikecraft:km>5.713</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.85461" lon="5.49157">
         <ele>1561</ele>
-        <time>2026-12-29T02:52:00.000Z</time>
-        <extensions km="7.249" />
+        <time>2000-01-01T02:58:54Z</time>
+        <extensions>
+          <hikecraft:km>7.355</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.85212" lon="5.48965">
-        <ele>1567</ele>
-        <time>2026-12-29T02:56:00.000Z</time>
-        <extensions km="7.568" />
+      <trkpt lat="44.84673" lon="5.48514">
+        <ele>1582</ele>
+        <time>2000-01-01T03:13:24Z</time>
+        <extensions>
+          <hikecraft:km>8.366</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.84752" lon="5.48555">
-        <ele>1581</ele>
-        <time>2026-12-29T03:04:00.000Z</time>
-        <extensions km="8.173" />
+      <trkpt lat="44.83228" lon="5.48082">
+        <ele>1621</ele>
+        <time>2000-01-01T03:37:11Z</time>
+        <extensions>
+          <hikecraft:km>10.008</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.83820" lon="5.48202">
-        <ele>1625</ele>
-        <time>2026-12-29T03:20:00.000Z</time>
-        <extensions km="9.245" />
+      <trkpt lat="44.82833" lon="5.48690">
+        <ele>1626</ele>
+        <time>2000-01-01T03:46:05Z</time>
+        <extensions>
+          <hikecraft:km>10.658</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.83172" lon="5.48120">
-        <ele>1619</ele>
-        <time>2026-12-29T03:29:00.000Z</time>
-        <extensions km="9.967" />
-      </trkpt>
-      <trkpt lat="44.82954" lon="5.48609">
-        <ele>1628</ele>
-        <time>2026-12-29T03:35:00.000Z</time>
-        <extensions km="10.423" />
-      </trkpt>
-      <trkpt lat="44.82775" lon="5.48655">
-        <ele>1620</ele>
-        <time>2026-12-29T03:37:00.000Z</time>
-        <extensions km="10.625" />
-      </trkpt>
-      <trkpt lat="44.82696" lon="5.48289">
+      <trkpt lat="44.82682" lon="5.48277">
         <ele>1603</ele>
-        <time>2026-12-29T03:40:00.000Z</time>
-        <extensions km="10.926" />
+        <time>2000-01-01T03:50:23Z</time>
+        <extensions>
+          <hikecraft:km>11.024</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.82580" lon="5.48221">
-        <ele>1605</ele>
-        <time>2026-12-29T03:41:00.000Z</time>
-        <extensions km="11.066" />
+      <trkpt lat="44.82127" lon="5.48127">
+        <ele>1510</ele>
+        <time>2000-01-01T04:00:18Z</time>
+        <extensions>
+          <hikecraft:km>11.653</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.82385" lon="5.48297">
-        <ele>1603</ele>
-        <time>2026-12-29T03:43:00.000Z</time>
-        <extensions km="11.290" />
+      <trkpt lat="44.82055" lon="5.47700">
+        <ele>1382</ele>
+        <time>2000-01-01T04:12:10Z</time>
+        <extensions>
+          <hikecraft:km>11.999</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.82120" lon="5.48086">
-        <ele>1481</ele>
-        <time>2026-12-29T03:54:00.000Z</time>
-        <extensions km="11.628" />
+      <trkpt lat="44.81091" lon="5.45957">
+        <ele>1015</ele>
+        <time>2000-01-01T04:46:23Z</time>
+        <extensions>
+          <hikecraft:km>13.742</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.82056" lon="5.47685">
-        <ele>1380</ele>
-        <time>2026-12-29T04:02:00.000Z</time>
-        <extensions km="11.953" />
+      <trkpt lat="44.80975" lon="5.45870">
+        <ele>1039</ele>
+        <time>2000-01-01T04:49:50Z</time>
+        <extensions>
+          <hikecraft:km>13.887</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.81789" lon="5.47131">
-        <ele>1259</ele>
-        <time>2026-12-29T04:12:00.000Z</time>
-        <extensions km="12.480" />
-      </trkpt>
-      <trkpt lat="44.81111" lon="5.46238">
-        <ele>1060</ele>
-        <time>2026-12-29T04:30:00.000Z</time>
-        <extensions km="13.512" />
-      </trkpt>
-      <trkpt lat="44.81092" lon="5.45952">
-        <ele>1014</ele>
-        <time>2026-12-29T04:34:00.000Z</time>
-        <extensions km="13.738" />
-      </trkpt>
-      <trkpt lat="44.81003" lon="5.45943">
-        <ele>1038</ele>
-        <time>2026-12-29T04:37:00.000Z</time>
-        <extensions km="13.837" />
-      </trkpt>
-      <trkpt lat="44.80966" lon="5.45829">
-        <ele>1042</ele>
-        <time>2026-12-29T04:38:00.000Z</time>
-        <extensions km="13.937" />
-      </trkpt>
-      <trkpt lat="44.81002" lon="5.45646">
+      <trkpt lat="44.81004" lon="5.45640">
         <ele>1041</ele>
-        <time>2026-12-29T04:39:00.000Z</time>
-        <extensions km="14.086" />
+        <time>2000-01-01T04:52:23Z</time>
+        <extensions>
+          <hikecraft:km>14.071</hikecraft:km>
+        </extensions>
       </trkpt>
-      <trkpt lat="44.80959" lon="5.45576">
-        <ele>1049</ele>
-        <time>2026-12-29T04:41:00.000Z</time>
-        <extensions km="14.285" />
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Chateau - Die</name>
+    <trkseg>
+      <trkpt lat="44.80952" lon="5.45543">
+        <ele>1043</ele>
+        <time>2000-01-01T00:00:00Z</time>
+        <extensions>
+          <hikecraft:km>0.000</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.80792" lon="5.45524">
+        <ele>1073</ele>
+        <time>2000-01-01T00:04:17Z</time>
+        <extensions>
+          <hikecraft:km>0.178</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.80871" lon="5.45081">
+        <ele>1068</ele>
+        <time>2000-01-01T00:08:51Z</time>
+        <extensions>
+          <hikecraft:km>0.538</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.80607" lon="5.44724">
+        <ele>1034</ele>
+        <time>2000-01-01T00:13:58Z</time>
+        <extensions>
+          <hikecraft:km>0.945</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.80732" lon="5.44605">
+        <ele>992</ele>
+        <time>2000-01-01T00:17:45Z</time>
+        <extensions>
+          <hikecraft:km>1.111</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.80809" lon="5.43605">
+        <ele>905</ele>
+        <time>2000-01-01T00:28:41Z</time>
+        <extensions>
+          <hikecraft:km>1.905</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.80851" lon="5.43936">
+        <ele>904</ele>
+        <time>2000-01-01T00:32:11Z</time>
+        <extensions>
+          <hikecraft:km>2.170</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.81052" lon="5.44194">
+        <ele>878</ele>
+        <time>2000-01-01T00:36:01Z</time>
+        <extensions>
+          <hikecraft:km>2.472</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.81078" lon="5.43397">
+        <ele>800</ele>
+        <time>2000-01-01T00:45:08Z</time>
+        <extensions>
+          <hikecraft:km>3.101</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.81217" lon="5.43613">
+        <ele>782</ele>
+        <time>2000-01-01T00:47:59Z</time>
+        <extensions>
+          <hikecraft:km>3.332</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.81248" lon="5.43120">
+        <ele>715</ele>
+        <time>2000-01-01T00:54:40Z</time>
+        <extensions>
+          <hikecraft:km>3.722</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.80517" lon="5.41626">
+        <ele>608</ele>
+        <time>2000-01-01T01:12:08Z</time>
+        <extensions>
+          <hikecraft:km>5.153</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.79061" lon="5.40535">
+        <ele>546</ele>
+        <time>2000-01-01T01:33:50Z</time>
+        <extensions>
+          <hikecraft:km>6.985</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.78319" lon="5.41125">
+        <ele>518</ele>
+        <time>2000-01-01T01:45:13Z</time>
+        <extensions>
+          <hikecraft:km>7.932</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.78243" lon="5.41074">
+        <ele>526</ele>
+        <time>2000-01-01T01:46:55Z</time>
+        <extensions>
+          <hikecraft:km>8.026</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.77535" lon="5.40600">
+        <ele>496</ele>
+        <time>2000-01-01T01:57:12Z</time>
+        <extensions>
+          <hikecraft:km>8.897</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.77248" lon="5.40081">
+        <ele>475</ele>
+        <time>2000-01-01T02:03:12Z</time>
+        <extensions>
+          <hikecraft:km>9.415</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.76803" lon="5.39451">
+        <ele>463</ele>
+        <time>2000-01-01T02:12:01Z</time>
+        <extensions>
+          <hikecraft:km>10.117</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.76475" lon="5.38615">
+        <ele>443</ele>
+        <time>2000-01-01T02:21:11Z</time>
+        <extensions>
+          <hikecraft:km>10.871</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.76109" lon="5.38317">
+        <ele>429</ele>
+        <time>2000-01-01T02:26:49Z</time>
+        <extensions>
+          <hikecraft:km>11.340</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.75337" lon="5.37306">
+        <ele>420</ele>
+        <time>2000-01-01T02:42:02Z</time>
+        <extensions>
+          <hikecraft:km>12.512</hikecraft:km>
+        </extensions>
+      </trkpt>
+      <trkpt lat="44.75539" lon="5.36928">
+        <ele>418</ele>
+        <time>2000-01-01T02:46:54Z</time>
+        <extensions>
+          <hikecraft:km>12.885</hikecraft:km>
+        </extensions>
       </trkpt>
     </trkseg>
   </trk>
