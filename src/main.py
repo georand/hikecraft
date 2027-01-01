@@ -20,6 +20,7 @@ from PySide6.QtCore import QLocale, Qt, QTimer, QStandardPaths
 from utils import common
 from settings import *
 from utils.config import Config
+from utils.download import Cache
 from gui.mainwindow import MainWindow
 
 def checkConfig(config):
@@ -56,6 +57,23 @@ def checkConfig(config):
   if ( type(zoom) is not int
        or not mapSource['minZoom'] <= zoom <= mapSource['maxZoom'] ):
     config.setValue('zoom', DEFAULT_CONFIG['StartValues']['zoom'])
+
+def initialize():
+  """
+  Go back to the state of the first start:
+  clear the cache, remove the configuration file and the previous logs
+  """
+  # the cache directory is read from the configuration: clear it first
+  Cache().clear()
+  for file in [common.configDir / CONFIG_FILE,
+               *common.configDir.glob(f'{APP_NAME_LOW}_*.log')]:
+    try:
+      file.unlink(missing_ok=True)
+    except OSError as e: # in use
+      common.logger.error(f"unable to remove {file}: {e}")
+
+  common.config = Config(common.configDir, CONFIG_FILE)
+  checkConfig(common.config)
 
 def generateAppIcon():
   label = QLabel()
@@ -94,6 +112,10 @@ def parseArguments():
   parser.add_argument('-d','--debug',
                       action='store_true', dest='debug', default=False,
                       help = 'debug mode')
+  parser.add_argument('-i','--initialize',
+                      action='store_true', dest='initialize', default=False,
+                      help = 'start as the first time: remove the settings,\n'
+                             'the logs and the downloaded tiles')
   parser.add_argument('filePath', type=str, nargs='?', help='gpx file')
 
   return parser.parse_args()
@@ -145,6 +167,9 @@ def main():
   common.config = Config(common.configDir,CONFIG_FILE)
 
   checkConfig(common.config)
+
+  if args.initialize:
+    initialize()
 
   if args.debug:
     common.debug = True
