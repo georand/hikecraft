@@ -64,6 +64,7 @@ class MainWindow(QMainWindow):
     self.openedFile = None
     self.previousDir = None
     self.changeMade = False
+    self.severalFiles = False # True if the list mixes several opened files
     self.treeWidthLocked = False # True if the user has moved the separator
     self.finalizeInitialization.connect(self.onFinalizeInitialization)
 
@@ -240,6 +241,7 @@ class MainWindow(QMainWindow):
       common.config.setValue('recentFile', self.openedFile)
     else:
       common.config.setValue('recentFile', '')
+    common.config.setValue('recentTrack', self.getSelectedPosition())
 
     common.config.setValue('geometry',
       [ self.geometry().x(), self.geometry().y(),
@@ -278,6 +280,7 @@ class MainWindow(QMainWindow):
   @Slot()
   def onFinalizeInitialization(self):
     # load the file passed through argument, or else the last opened file
+    recentTrack = ''
     if self.argumentFile is not None:
       filePath = self.argumentFile
     elif common.config.getValue('openLastFileOnStart'):
@@ -288,12 +291,15 @@ class MainWindow(QMainWindow):
         filePath = common.appDir / filePath
         if not filePath.is_file():
           filePath = None # missing file: start with the map only
+        recentTrack = common.config.get('LocalStorage', 'recentTrack')
     else:
       filePath = None
     if filePath and not self.loadFile(filePath):
       # discard the argument and start with the map only
       text = TEXT_BAD_FILE.format(html_escape(str(filePath)))
       MessageBoxWithOk(text, parent=self).exec()
+    elif filePath:
+      self.selectPosition(recentTrack)
 
     # set the DEM credentials
     if not self.getConfigValue('demAuth'):
@@ -677,16 +683,42 @@ class MainWindow(QMainWindow):
     self.setWindowTitle(f"{APP_NAME} - {filePath.name}" if filePath
                         else APP_NAME)
 
+  def getSelectedPosition(self):
+    """
+    Return the position in the list (from 1) of the selected track or point,
+    0 if nothing is selected,
+    '' if the list differs from the opened file: the position would be wrong
+    """
+    if self.openedFile is None or self.changeMade or self.severalFiles:
+      return ''
+    if not self.currentMarker:
+      return 0
+    trackIDs = self.treeView.getItemValueList()
+    return trackIDs.index(self.currentMarker.trackID) + 1
+
+  def selectPosition(self, position):
+    """
+    position: text saved from getSelectedPosition()
+    If it is not valid, the selection is not modified
+    """
+    trackIDs = self.treeView.getItemValueList()
+    if position == '0':
+      self.onSelectItem(None)
+    elif position.isdecimal() and int(position) <= len(trackIDs):
+      self.onTrackSelected(trackIDs[int(position) - 1])
+
   def loadFile(self, filePath):
     """
     Return True if the file has been loaded
     """
     QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
 
+    severalFiles = bool(self.tracks.getTrackIds())
     trackIDList = self.tracks.importGPX(filePath)
     if not trackIDList: # unreadable or empty file
       QApplication.restoreOverrideCursor()
       return False
+    self.severalFiles = severalFiles
     for trackID in trackIDList:
       self.treeView.appendItem(trackID)
     # same order as in the list
@@ -721,6 +753,7 @@ class MainWindow(QMainWindow):
     if saved and trackID is None:
       # all the tracks are saved
       self.changeMade = False
+      self.severalFiles = False
       self.setOpenedFile(Path(filePath).resolve())
 
   def exportTracksToPDF(self, filePath=None, trackID=None):

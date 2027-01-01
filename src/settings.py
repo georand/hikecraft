@@ -18,6 +18,7 @@ DEFAULT_CONFIG = {
     'dataDir': "",
     'cacheDir': "",
     'recentFile': "./example/example.gpx", # opened at the first start
+    'recentTrack': "", # position in the list, 0: no selection, "": unknown
   },
   'Appearance':{
     'unselectedTrackColor': "#FC7307",
