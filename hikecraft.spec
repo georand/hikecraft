@@ -2,6 +2,9 @@
 
 import os, sys
 
+from PyInstaller.config import CONF
+CONF['noconfirm'] = True # replace the previous build without asking
+
 # version displayed in the Windows properties of the exe
 version = None
 if sys.platform == 'win32':
@@ -43,17 +46,15 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name='HikeCraft',
+    contents_directory='lib', # folder of the libraries, next to the exe
     version=version,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    upx_exclude=[],
-    runtime_tmpdir=None,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -61,3 +62,23 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
 )
+
+# build a folder instead of a single file, which would have to be unpacked at
+# each launch (about 10 s)
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    name='HikeCraft',
+)
+
+# complete the folder and create the zip file to publish
+import shutil
+appDir = os.path.join(DISTPATH, 'HikeCraft')
+for name in ('res', 'example'):
+    shutil.copytree(os.path.join(SPECPATH, name), os.path.join(appDir, name))
+shutil.copy(os.path.join(SPECPATH, 'LICENSE'), appDir)
+shutil.make_archive(appDir, 'zip', DISTPATH, 'HikeCraft')

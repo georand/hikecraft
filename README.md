@@ -25,7 +25,7 @@ A desktop app to plan hikes: click your route on a topographic map, see its elev
 1. Download [HikeCraft.zip](https://github.com/georand/hikecraft/releases/latest/download/HikeCraft.zip) and extract the whole archive.
 2. Open the `HikeCraft` folder and run `HikeCraft.exe`.
 
-Keep the `res` and `example` folders next to `HikeCraft.exe`. There is nothing else to install.
+Keep `HikeCraft.exe` in this folder, with the files that come with it. There is nothing else to install.
 
 ### Run from source
 
@@ -109,13 +109,13 @@ To match your pace, change **Flat speed** on the left and press <kbd>Enter</kbd>
 
 Bug reports and ideas are welcome in the [issues](https://github.com/georand/hikecraft/issues). For a bug, please include your system, the HikeCraft version (**Help > About**) and, if possible, the GPX file.
 
-HikeCraft is written in Python with [PySide6](https://doc.qt.io/qtforpython-6/). To build the Windows executable:
+HikeCraft is written in Python with [PySide6](https://doc.qt.io/qtforpython-6/). To build the Windows version:
 
 ```bash
-uv run pyinstaller --clean --noconfirm hikecraft.spec
+uv run pyinstaller hikecraft.spec
 ```
 
-The result is `dist/HikeCraft.exe`. Copy the `res` and `example` folders next to it.
+This creates the `dist/HikeCraft` folder, ready to use, and `dist/HikeCraft.zip`, ready to share. Add `--clean` after `pyinstaller` to rebuild everything from scratch.
 
 ## Credits
 

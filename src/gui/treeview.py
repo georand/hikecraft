@@ -13,6 +13,12 @@ from PySide6.QtCore import (Qt, Signal, QModelIndex,
                             QItemSelectionRange, )
 
 class TreeModel(QStandardItemModel):
+  def data(self, index, role=Qt.DisplayRole):
+    # the tooltip displays the full name, which may be cut in the list
+    if role == Qt.ToolTipRole:
+      role = Qt.DisplayRole
+    return super().data(index, role)
+
   def supportedDragActions(self):
     return Qt.MoveAction
 
@@ -31,6 +37,8 @@ class TreeView(QTreeView):
     self.mainWindow = self.parent()
 
     self.setHeaderHidden(True)
+    # the names often differ only by their end
+    self.setTextElideMode(Qt.ElideMiddle)
 
     self.setDragEnabled(True)
     self.setAcceptDrops(True)

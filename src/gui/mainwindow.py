@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QMenuBar, QMenu,
 from PySide6.QtGui import (QAction, QKeySequence, QIcon, QCursor,
                            QPainter, QPen,
                            )
-from PySide6.QtCore import (Qt, Slot, Signal, QCoreApplication,
+from PySide6.QtCore import (Qt, QEvent, Slot, Signal, QCoreApplication,
                             QTimer, QDir, QSize, QPoint, QRect,
                             )
 
@@ -66,6 +66,7 @@ class MainWindow(QMainWindow):
     self.openedFile = None
     self.previousDir = None
     self.changeMade = False
+    self.treeWidthLocked = False # True if the user has moved the separator
     self.finalizeInitialization.connect(self.onFinalizeInitialization)
 
     self.mapTiles = MapTiles()
@@ -76,15 +77,38 @@ class MainWindow(QMainWindow):
   #                              Actions
   ########################################################################
 
+  def eventFilter(self, obj, event):
+    if ( obj is self.hSplitter.handle(1)
+         and event.type() == QEvent.MouseButtonDblClick ):
+      # double click on the separator: back to the automatic width
+      self.treeWidthLocked = False
+      self.updateTreeWidth(shrink=True)
+      return True
+    return super().eventFilter(obj, event)
+
+  @Slot()
+  def onTreeSeparatorMoved(self):
+    # keep the width chosen by the user
+    self.treeWidthLocked = True
+
+  def updateTreeWidth(self, shrink=False):
+    """
+    Adjust the width of the track list to its labels, up to TREE_MAX_WIDTH
+    shrink: if False, the width can only increase, to avoid moving the map
+            at each modification
+    """
+    if self.treeWidthLocked or self.treeView.isHidden():
+      return
+    size = min(self.treeView.getBestWidgetWidth(),
+               int(self.width() * TREE_MAX_WIDTH))
+    if shrink or size > self.hSplitter.sizes()[0]:
+      self.hSplitter.setSizes([size, self.hSplitter.size().width() - size])
+
   def resizeEvent(self, event):
     super().resizeEvent(event)
 
     # Resize the splitter to maximize the map space
-    size = 0
-    for w in self.hSplitter.widget(0).findChildren(QWidget):
-      size = max(size, w.minimumSizeHint().width())
-    size = self.treeView.getBestWidgetWidth()
-    self.hSplitter.setSizes([size, self.hSplitter.size().width() - size])
+    self.updateTreeWidth(shrink=True)
     size = 0
     for w in self.vSplitter.widget(1).findChildren(QWidget):
       size = max(size, w.minimumSizeHint().height())
@@ -112,6 +136,7 @@ class MainWindow(QMainWindow):
       self.onTrackDelete(key, False)
     self.setOpenedFile(None)
     self.changeMade = False # nothing left to save
+    self.updateTreeWidth(shrink=True)
 
   @Slot()
   def onActionOpen(self):
@@ -174,6 +199,7 @@ class MainWindow(QMainWindow):
   def onActionShowTreeView(self, checked):
     if checked:
       self.treeView.show()
+      self.updateTreeWidth(shrink=True)
     else:
       self.treeView.hide()
 
@@ -476,6 +502,18 @@ class MainWindow(QMainWindow):
     self.hSplitter = QSplitter(Qt.Horizontal)
     self.hSplitter.addWidget(self.treeView)
     self.hSplitter.addWidget(self.mapView)
+    # only the map follows the size of the window
+    self.hSplitter.setStretchFactor(0, 0)
+    self.hSplitter.setStretchFactor(1, 1)
+    self.hSplitter.splitterMoved.connect(self.onTreeSeparatorMoved)
+    self.hSplitter.handle(1).installEventFilter(self)
+    # adjust once, after all the changes in progress
+    self.treeWidthTimer = QTimer(self, singleShot=True, interval=0)
+    self.treeWidthTimer.timeout.connect(self.updateTreeWidth)
+    self.treeView.model().rowsInserted.connect(
+      lambda *args: self.treeWidthTimer.start())
+    self.treeView.model().itemChanged.connect(
+      lambda *args: self.treeWidthTimer.start())
 
     # create the central Widget
     self.vSplitter = QSplitter(Qt.Vertical)
@@ -653,6 +691,7 @@ class MainWindow(QMainWindow):
       return False
     for trackID in trackIDList:
       self.treeView.appendItem(trackID)
+    self.updateTreeWidth(shrink=True)
 
     self.onTrackSelected(trackID)
     self.mapView.displayTrack(trackIDList, False)
