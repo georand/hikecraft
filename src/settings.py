@@ -17,7 +17,7 @@ DEFAULT_CONFIG = {
   'LocalStorage':{
     'cacheDir': "",
     'recentFile': "./example/example.gpx", # opened at the first start
-    'recentTrack': "", # position in the list, 0: no selection, "": unknown
+    'recentTrack': 3, # position in the list, 0: no selection, "": unknown
   },
   'Appearance':{
     'unselectedTrackColor': "#FC7307",
