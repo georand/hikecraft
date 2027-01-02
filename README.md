@@ -51,8 +51,15 @@ At first launch, HikeCraft opens an example with several tracks and points, so y
 
 ## User guide
 
-<details>
-<summary><b>Map navigation</b></summary>
+- [Map navigation](#map-navigation)
+- [Points and tracks](#points-and-tracks)
+- [Track and point sidebar](#track-and-point-sidebar)
+- [Profile view](#profile-view)
+- [PDF booklet](#pdf-booklet)
+- [Settings](#settings)
+- [Troubleshooting](#troubleshooting)
+
+### Map navigation
 
 | Action | How |
 |---|---|
@@ -62,10 +69,7 @@ At first launch, HikeCraft opens an example with several tracks and points, so y
 | Copy the coordinates of the map center | <kbd>Ctrl</kbd>+<kbd>C</kbd> |
 | Reload missing map tiles and elevations | <kbd>F5</kbd> |
 
-</details>
-
-<details>
-<summary><b>Points and tracks</b></summary>
+### Points and tracks
 
 | Action | How |
 |---|---|
@@ -78,10 +82,7 @@ At first launch, HikeCraft opens an example with several tracks and points, so y
 | Reverse a track | Right-click the track > **Invert track** |
 | Delete a track | Right-click the track > **Delete track** |
 
-</details>
-
-<details>
-<summary><b>Track and point sidebar</b></summary>
+### Track and point sidebar
 
 The sidebar on the left lists all your tracks and single points. Use it to find, rename and reorder them.
 
@@ -92,10 +93,7 @@ The sidebar on the left lists all your tracks and single points. Use it to find,
 | Reorder the items | Drag an item up or down. The pages of the PDF booklet follow the order of the tracks |
 | Save, delete or export a single item | Right-click it |
 
-</details>
-
-<details>
-<summary><b>Profile view</b></summary>
+### Profile view
 
 The panel below the map describes the selected track:
 
@@ -107,19 +105,13 @@ Click the profile to select the nearest point and show it on the map. The <kbd>â
 
 To match your pace, change **Flat speed** on the left and press <kbd>Enter</kbd>. The times of all the tracks are recalculated.
 
-</details>
-
-<details>
-<summary><b>PDF booklet</b></summary>
+### PDF booklet
 
 **File > Export as PDF** creates a booklet with one page per track:
 
 <img src="./res/booklet.png" alt="Page of a PDF booklet with map, summary and elevation profile" width="500">
 
-</details>
-
-<details>
-<summary><b>Settings</b></summary>
+### Settings
 
 Open them with <kbd>Ctrl</kbd>+<kbd>T</kbd>.
 
@@ -132,27 +124,26 @@ Open them with <kbd>Ctrl</kbd>+<kbd>T</kbd>.
 | Elevation | Elevation source: Copernicus or NASA Earthdata, and the NASA Earthdata account |
 | Hiking | Walking speed on flat ground |
 
-**Elevation data:** choose between two sources on the **Elevation** page:
+#### Elevation data
+
+Choose between two elevation sources on the **Elevation** page:
 
 - **Copernicus GLO-30** (default): no account needed.
 - **NASA Earthdata SRTM**: requires a free [NASA Earthdata account](https://urs.earthdata.nasa.gov/users/new).
 
-</details>
-
-<details>
-<summary><b>Troubleshooting</b></summary>
+### Troubleshooting
 
 If parts of the map or the elevations are missing, check your internet connection, then press <kbd>F5</kbd>.
 
-**NASA Earthdata:** these problems only concern the **NASA Earthdata SRTM** elevation source.
+#### NASA Earthdata
+
+These problems only concern the **NASA Earthdata SRTM** elevation source.
 
 | Problem | What to do |
 |---|---|
 | The elevations are still missing | Check your account with **Verify** in **Edit > Settings > Elevation**, then press <kbd>F5</kbd> |
 | Verify shows "Wrong credentials" | Check the username and the password by signing in on the [NASA Earthdata site](https://urs.earthdata.nasa.gov) |
 | Verify shows "Server unreachable" or "Unable to verify" | Your credentials may be correct. Check your connection and try again later |
-
-</details>
 
 ## Contributing
 
