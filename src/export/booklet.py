@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
  HikeCraft
- author: georand
- date: 2026
+ Copyright (c) 2026 georand
+ SPDX-License-Identifier: MIT
+ source: https://github.com/georand/hikecraft
 """
 
 from math import floor as math_floor

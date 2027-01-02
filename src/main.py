@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
  HikeCraft
- author: georand
+ Copyright (c) 2026 georand
+ SPDX-License-Identifier: MIT
  source: https://github.com/georand/hikecraft
- date: 2026
 """
 
 import sys

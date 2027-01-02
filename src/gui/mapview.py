@@ -1,3 +1,11 @@
+# -*- coding: utf-8 -*-
+"""
+ HikeCraft
+ Copyright (c) 2026 georand
+ SPDX-License-Identifier: MIT
+ source: https://github.com/georand/hikecraft
+"""
+
 from math import pow as math_pow, log as math_log
 from html import escape as html_escape
 

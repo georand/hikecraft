@@ -1,3 +1,11 @@
+# -*- coding: utf-8 -*-
+"""
+ HikeCraft
+ Copyright (c) 2026 georand
+ SPDX-License-Identifier: MIT
+ source: https://github.com/georand/hikecraft
+"""
+
 from PySide6.QtWidgets import (QGraphicsScene, QLabel, )
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import (Qt, QTimer, QRectF, QPointF, QSizeF, )

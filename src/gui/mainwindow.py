@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """
  HikeCraft
- author: georand
- date: 2025
+ Copyright (c) 2026 georand
+ SPDX-License-Identifier: MIT
+ source: https://github.com/georand/hikecraft
 """
+
 from html import escape as html_escape
 from pathlib import Path
 

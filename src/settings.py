@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
  HikeCraft
- author: georand
+ Copyright (c) 2026 georand
+ SPDX-License-Identifier: MIT
  source: https://github.com/georand/hikecraft
- date: 2026
 """
 
 APP_NAME = "HikeCraft"
@@ -142,7 +142,8 @@ HELP_FILE = "help.html"
 
 ###########################################################################
 
-TEXT_ABOUT = f"""<center><p><b>     {APP_NAME} {APP_VER}     </b></p><p>  source code available at
+TEXT_ABOUT = f"""<center><p><b>     {APP_NAME} {APP_VER}     </b></p>
+<p>© 2026 {APP_AUTHOR}, MIT License</p><p>  Source code available at
 <br> <a href='https://github.com/georand/hikecraft'>https://github.com/georand/hikecraft</a> </p></center>
 """
 TEXT_JOIN_TRACK = "Join the two tracks?"

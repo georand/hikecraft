@@ -1,3 +1,11 @@
+# -*- coding: utf-8 -*-
+"""
+ HikeCraft
+ Copyright (c) 2026 georand
+ SPDX-License-Identifier: MIT
+ source: https://github.com/georand/hikecraft
+"""
+
 from PySide6.QtWidgets import (QGraphicsItem, QGraphicsEllipseItem,
                                QGraphicsRectItem, QGraphicsRectItem,
                                QGraphicsLineItem)
