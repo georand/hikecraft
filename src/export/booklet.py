@@ -129,7 +129,8 @@ class Booklet(QObject):
     self.footer.setDefaultFont(font)
     self.footer.setDocumentMargin(0)
     self.footer.setDefaultStyleSheet("a {color:black; text-decoration:none;}")
-    self.footer.setHtml(TEXT_BOOKLET_FOOTER)
+    # black, whatever the theme of the application
+    self.footer.setHtml(f"<font color='black'>{TEXT_BOOKLET_FOOTER}</font>")
     footerHeight = self.footer.size().height() + self.spacer/2
     height = paintRect.height() - footerHeight
     mapHeight = paintRect.height() * 4/5 - footerHeight
