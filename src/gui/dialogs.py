@@ -352,6 +352,15 @@ class Settings(QDialog):
     layout.setColumnStretch(5, 2)
 
     page = self.page['Elevation']
+    self.demSource = QComboBox()
+    for key, source in DEM_SOURCES.items():
+      self.demSource.addItem(source['label'], key)
+    self.demSource.currentIndexChanged.connect(self.onDemSourceChanged)
+    self.demDescription = QLabel()
+    sourceLayout = QHBoxLayout()
+    sourceLayout.setSpacing(10)
+    sourceLayout.addWidget(QLabel("Elevation source:"))
+    sourceLayout.addWidget(self.demSource, 1)
     self.username = QLineEdit()
     self.username.editingFinished.connect(self.onDemAuthChanged)
     self.password = QLineEdit()
@@ -359,7 +368,6 @@ class Settings(QDialog):
     self.verifyButton = QPushButton('&Verify')
     self.verifyButton.setSizePolicy(fixedSizePolicy)
     self.verifyButton.clicked.connect(self.onVerifyDemAuth)
-    labelText0 = QLabel("<b>In order to have access to elevation data...")
     self.demRegisterUrlLabel = QLabel()
     self.demRegisterUrlLabel.setOpenExternalLinks(True)
     gBox1 = QGroupBox("1) Register at")
@@ -388,11 +396,22 @@ class Settings(QDialog):
     self.verifyLayout.addWidget(self.verifyError)
     self.verifyLayout.setCurrentIndex(0)
     layout3.addLayout(self.verifyLayout, 0,1)
+    # only displayed for the sources that need an account
+    self.demAccount = QWidget()
+    accountLayout = QVBoxLayout(self.demAccount)
+    accountLayout.setContentsMargins(0, 0, 0, 0)
+    accountLayout.addWidget(gBox1)
+    accountLayout.addWidget(gBox2)
+    accountLayout.addWidget(gBox3)
+    # keep the same window size for all the sources
+    sizePolicy = self.demAccount.sizePolicy()
+    sizePolicy.setRetainSizeWhenHidden(True)
+    self.demAccount.setSizePolicy(sizePolicy)
     layout = page.layout()
-    layout.addWidget(labelText0, 0,0)
-    layout.addWidget(gBox1, 1,0)
-    layout.addWidget(gBox2, 2,0)
-    layout.addWidget(gBox3, 3,0)
+    layout.setVerticalSpacing(10)
+    layout.addLayout(sourceLayout, 0,0)
+    layout.addWidget(self.demDescription, 1,0)
+    layout.addWidget(self.demAccount, 2,0)
     layout.setRowStretch(5,2)
     layout.setColumnStretch(5,2)
 
@@ -461,6 +480,15 @@ class Settings(QDialog):
     self.cacheSize.setText(f"{size/1024/1024:.1f} MB used")
     self.clearCacheButton.setEnabled(size > 0)
 
+  def onDemSourceChanged(self):
+    demSource = DEM_SOURCES[self.demSource.currentData()]
+    self.demDescription.setText(demSource['description'])
+    url = demSource['registerUrl']
+    if url:
+      self.demRegisterUrlLabel.setText(f"<a href='{url}'> {url}</a>")
+    self.demAccount.setVisible(bool(url))
+    self.verifyLayout.setCurrentIndex(0)
+
   def onDemAuthChanged(self):
     self.verifyLayout.setCurrentIndex(0)
 
@@ -468,7 +496,8 @@ class Settings(QDialog):
     self.verifyLayout.setCurrentIndex(1)
     QApplication.processEvents()
     error = self.mainWindow.checkDemAuth(self.username.text(),
-                                         self.password.text())
+                                         self.password.text(),
+                                         self.demSource.currentData())
     if error == 401:
       self.verifyLayout.setCurrentIndex(2)
     elif error:
@@ -521,9 +550,10 @@ class Settings(QDialog):
       self.mapSource.setCurrentIndex(0)
 
     # Elevation
-    url = DEM_SOURCES[config.getValue('demSource')]['registerUrl']
-    self.demRegisterUrlLabel.setText(f"<a href='{url}'> {url}</a>")
-    data = config.getValue('demAuth')
+    self.demSource.setCurrentIndex(
+      self.demSource.findData(config.getValue('demSource')))
+    self.onDemSourceChanged() # no signal if the index is the same
+    data = config.getValue('earthdataAuth')
     if data:
       auth = tuple(b64decode(data).decode('utf-8').split(':', 1))
     else:
@@ -563,9 +593,10 @@ class Settings(QDialog):
     config.setValue('mapSource', mapKey)
 
     # Elevation
+    config.setValue('demSource', self.demSource.currentData())
     data = self.username.text()+':'+self.password.text()
     data = b64encode(data.encode('utf-8')).decode('ascii')
-    config.setValue('demAuth', data)
+    config.setValue('earthdataAuth', data)
 
     # Hiking
     config.setValue('flatSpeed', self.flatSpeed.value())

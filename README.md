@@ -12,11 +12,12 @@ A desktop app to plan hikes: click your route on a topographic map, see its elev
 ## Features
 
 - **Route drawing:** create, extend, split, join and invert tracks directly on the map.
-- **Elevation profile:** it updates as you draw, using NASA elevation data.
+- **Elevation profile:** it updates as you draw.
 - **Walking time:** estimated with [Tobler's hiking function](https://en.wikipedia.org/wiki/Tobler%27s_hiking_function) and adjustable to your own pace.
 - **PDF booklet:** one page per track, with its map, profile, distance, ascent and time.
-- **GPX import and export:** exchange tracks and waypoints with GPS devices and other apps.
+- **GPX import and export:** exchange tracks and points with GPS devices and other apps.
 - **Two map sources:** OpenTopoMap and OpenStreetMap, cached on your computer.
+- **Two elevation sources:** Copernicus and NASA Earthdata, also cached on your computer.
 
 ## Installation
 
@@ -41,14 +42,12 @@ To open a file at startup: `uv run hikecraft my_hike.gpx`
 
 ## Quick start
 
-1. **Set up elevation data.** On first launch, HikeCraft asks for a [NASA Earthdata account](https://urs.earthdata.nasa.gov/users/new), which is free. Enter your username and password, then click **Verify**.
-2. **Create a starting point:** double-click the map.
-3. **Draw the route:** double-click the point, then click to add each waypoint. Press <kbd>Esc</kbd> to finish.
-4. **Read the profile** below the map. Click it to find a place on the map.
-5. **Save** the hike as GPX with <kbd>Ctrl</kbd>+<kbd>S</kbd>, or export the PDF booklet with <kbd>Ctrl</kbd>+<kbd>E</kbd>.
+At first launch, HikeCraft opens an example with several tracks and points, so you can explore the app right away. To start from scratch, choose **File > New**. Then:
 
-> [!NOTE]
-> You can skip the NASA account and add it later in **Edit > Settings > Elevation**. Until then, HikeCraft can't download elevation data, so the times of the routes you draw ignore climbs and descents.
+1. **Create a starting point:** double-click the map.
+2. **Draw the route:** double-click that point, then click to add each new one. Press <kbd>Esc</kbd> to finish.
+3. **Read the profile** below the map. Click it to find a place on the map.
+4. **Save** the hike as GPX with <kbd>Ctrl</kbd>+<kbd>S</kbd>, or export the PDF booklet with <kbd>Ctrl</kbd>+<kbd>E</kbd>.
 
 ## User guide
 
@@ -66,18 +65,32 @@ To open a file at startup: `uv run hikecraft my_hike.gpx`
 </details>
 
 <details>
-<summary><b>Waypoints and tracks</b></summary>
+<summary><b>Points and tracks</b></summary>
 
 | Action | How |
 |---|---|
-| Create a waypoint | Double-click the map |
-| Extend a track | Double-click one of its ends, then click to add waypoints. Right-click or press <kbd>Esc</kbd> to finish |
+| Create a point | Double-click the map |
+| Extend a track | Double-click one of its ends, then click to add points. Right-click or press <kbd>Esc</kbd> to finish |
 | Join two tracks | While extending a track, click the end of the other one |
-| Insert a waypoint | Right-click the track > **Insert point** |
-| Remove the selected waypoint | <kbd>Delete</kbd> |
-| Split a track | Right-click a waypoint of the track > **Split track** |
+| Insert a point | Right-click the track > **Insert point** |
+| Remove the selected point | <kbd>Delete</kbd> |
+| Split a track | Right-click a point of the track > **Split track** |
 | Reverse a track | Right-click the track > **Invert track** |
 | Delete a track | Right-click the track > **Delete track** |
+
+</details>
+
+<details>
+<summary><b>Track and point sidebar</b></summary>
+
+The sidebar on the left lists all your tracks and single points. Use it to find, rename and reorder them.
+
+| Action | How |
+|---|---|
+| Show an item on the map | Click it |
+| Rename an item | Double-click its name |
+| Reorder the items | Drag an item up or down. The pages of the PDF booklet follow the order of the tracks |
+| Save, delete or export a single item | Right-click it |
 
 </details>
 
@@ -88,9 +101,9 @@ The panel below the map describes the selected track:
 
 - **Left, the whole track:** total distance, ascent, descent, estimated time and flat speed.
 - **Center, the profile:** distances below the curve, times above it, and the total time at the top right.
-- **Right, the selected waypoint:** coordinates, elevation, and the distance and time from the start.
+- **Right, the selected point:** coordinates, elevation, and the distance and time from the start.
 
-Click the profile to select the nearest waypoint and show it on the map. The <kbd>←</kbd> and <kbd>→</kbd> keys then move from one waypoint to the next.
+Click the profile to select the nearest point and show it on the map. The <kbd>←</kbd> and <kbd>→</kbd> keys then move from one point to the next.
 
 To match your pace, change **Flat speed** on the left and press <kbd>Enter</kbd>. The times of all the tracks are recalculated.
 
@@ -102,6 +115,42 @@ To match your pace, change **Flat speed** on the left and press <kbd>Enter</kbd>
 **File > Export as PDF** creates a booklet with one page per track:
 
 <img src="./res/booklet.png" alt="Page of a PDF booklet with map, summary and elevation profile" width="500">
+
+</details>
+
+<details>
+<summary><b>Settings</b></summary>
+
+Open them with <kbd>Ctrl</kbd>+<kbd>T</kbd>.
+
+| Page | What you can change |
+|---|---|
+| LocalStorage | Reopening the last file at startup, and clearing the cache |
+| Appearance | Track colors, and track and point widths |
+| StartValues | Map position and zoom at startup, and the reminder to save on exit |
+| Map | Map source: OpenTopoMap or OpenStreetMap |
+| Elevation | Elevation source: Copernicus or NASA Earthdata, and the NASA Earthdata account |
+| Hiking | Walking speed on flat ground |
+
+**Elevation data:** choose between two sources on the **Elevation** page:
+
+- **Copernicus GLO-30** (default): no account needed.
+- **NASA Earthdata SRTM**: requires a free [NASA Earthdata account](https://urs.earthdata.nasa.gov/users/new).
+
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+If parts of the map or the elevations are missing, check your internet connection, then press <kbd>F5</kbd>.
+
+**NASA Earthdata:** these problems only concern the **NASA Earthdata SRTM** elevation source.
+
+| Problem | What to do |
+|---|---|
+| The elevations are still missing | Check your account with **Verify** in **Edit > Settings > Elevation**, then press <kbd>F5</kbd> |
+| Verify shows "Wrong credentials" | Check the username and the password by signing in on the [NASA Earthdata site](https://urs.earthdata.nasa.gov) |
+| Verify shows "Server unreachable" or "Unable to verify" | Your credentials may be correct. Check your connection and try again later |
 
 </details>
 
@@ -121,7 +170,8 @@ This creates the `dist/HikeCraft` folder, ready to use, and `dist/HikeCraft.zip`
 
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 - Map style © [OpenTopoMap](https://opentopomap.org) ([CC-BY-SA](https://creativecommons.org/licenses/by-sa/3.0/))
-- Elevation data courtesy of [NASA Earthdata](https://www.earthdata.nasa.gov)
+- Copernicus elevation data: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. ([License](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf))
+- SRTM elevation data courtesy of [NASA Earthdata](https://www.earthdata.nasa.gov)
 
 ## License
 

@@ -49,10 +49,9 @@
 <nav>
 <ul>
 <li><a href="#start">Quick start</a></li>
-<li><a href="#elevation">Elevation data</a></li>
 <li><a href="#map">Moving around the map</a></li>
 <li><a href="#tracks">Points and tracks</a></li>
-<li><a href="#list">The list on the left</a></li>
+<li><a href="#sidebar">Track and point sidebar</a></li>
 <li><a href="#profile">Profile view</a></li>
 <li><a href="#files">GPX files</a></li>
 <li><a href="#pdf">PDF booklet</a></li>
@@ -64,6 +63,7 @@
 </nav>
 
 <h2 id="start">Quick start</h2>
+<p>At first launch, HikeCraft opens an example with several tracks and points, so you can explore the app right away. To start from scratch, choose <strong>File &gt; New</strong>. Then:</p>
 <ol>
 <li><strong>Double-click the map</strong> to create the starting point.</li>
 <li><strong>Double-click that point</strong>, then click to add each point of the route.</li>
@@ -71,16 +71,6 @@
 <li><strong>Read the profile</strong> below the map: distance, ascent, descent and walking time.</li>
 <li><strong>Save</strong> with <kbd>Ctrl</kbd>+<kbd>S</kbd>, or create a PDF booklet with <kbd>Ctrl</kbd>+<kbd>E</kbd>.</li>
 </ol>
-
-<h2 id="elevation">Elevation data</h2>
-<p>Elevations come from NASA Earthdata, which requires a free account. HikeCraft asks for it on first launch. You can also set it up later in <strong>Edit &gt; Settings &gt; Elevation</strong>.</p>
-<p><img alt="Elevation page of the settings, with the username, the password and the Verify button" src="./firstTime.png"></p>
-<ol>
-<li><a href="https://urs.earthdata.nasa.gov/users/new">Create a NASA Earthdata account</a>.</li>
-<li>Enter your username and password.</li>
-<li>Click <strong>Verify</strong>. This can take about ten seconds. If the credentials are correct, they are saved and the window closes by itself.</li>
-</ol>
-<div class="note"><p><strong>Without an account</strong>, HikeCraft still works but can't download elevation data: the times of the routes you draw ignore climbs and descents.</p></div>
 
 <h2 id="map">Moving around the map</h2>
 <table>
@@ -116,12 +106,12 @@
 <tr><td>Delete a track</td><td>Right-click the track &gt; <strong>Delete track</strong></td></tr>
 </table>
 
-<h2 id="list">The list on the left</h2>
-<p>It contains all your points and tracks.</p>
+<h2 id="sidebar">Track and point sidebar</h2>
+<p>The sidebar on the left lists all your tracks and single points. Use it to find, rename and reorder them.</p>
 <ul>
 <li><strong>Show one on the map:</strong> click it.</li>
 <li><strong>Rename it:</strong> double-click its name.</li>
-<li><strong>Change the order:</strong> drag it up or down. The pages of the PDF booklet follow the order of the tracks.</li>
+<li><strong>Reorder:</strong> drag an item up or down. The pages of the PDF booklet follow the order of the tracks.</li>
 <li><strong>Save, delete or export only this one:</strong> right-click it.</li>
 </ul>
 
@@ -147,7 +137,7 @@
 <div class="note"><p><strong>Save As replaces an existing file without asking.</strong> Check the file name before you confirm.</p></div>
 
 <h2 id="pdf">PDF booklet</h2>
-<p>Choose <strong>File &gt; Export as PDF</strong> to create a booklet with one page per track: map, distance, time, ascent, descent and profile. To export a single track, right-click it in the list on the left &gt; <strong>Export Item as PDF</strong>.</p>
+<p>Choose <strong>File &gt; Export as PDF</strong> to create a booklet with one page per track: map, distance, time, ascent, descent and profile. To export a single track, right-click it in the sidebar &gt; <strong>Export Item as PDF</strong>.</p>
 <p>The first export in a new area can take longer, because the maps and elevations are downloaded first.</p>
 <p><img alt="Page of a PDF booklet with the map, the summary and the elevation profile" src="./booklet.png" width="520"></p>
 
@@ -159,9 +149,16 @@
 <tr><td>Appearance</td><td>Track colors, and track and point widths</td></tr>
 <tr><td>StartValues</td><td>Map position and zoom at startup, and the reminder to save on exit</td></tr>
 <tr><td>Map</td><td>Map source: OpenTopoMap or OpenStreetMap</td></tr>
-<tr><td>Elevation</td><td>NASA Earthdata account</td></tr>
+<tr><td>Elevation</td><td>Elevation source: Copernicus or NASA Earthdata, and the NASA Earthdata account</td></tr>
 <tr><td>Hiking</td><td>Walking speed on flat ground</td></tr>
 </table>
+
+<h3 id="elevation">Elevation data</h3>
+<p>Choose between two elevation sources on the <strong>Elevation</strong> page:</p>
+<ul>
+<li><strong>Copernicus GLO-30</strong> (default): no account needed.</li>
+<li><strong>NASA Earthdata SRTM</strong>: requires a free <a href="https://urs.earthdata.nasa.gov/users/new">NASA Earthdata account</a>.</li>
+</ul>
 
 <h2 id="shortcuts">Keyboard shortcuts</h2>
 <table>
@@ -186,17 +183,27 @@
 <table>
 <tr><th>Problem</th><th>What to do</th></tr>
 <tr><td>Parts of the map are missing</td><td>Check your internet connection, then press <kbd>F5</kbd>.</td></tr>
-<tr><td>The elevations are missing</td><td>Check your account with <strong>Verify</strong> in <strong>Edit &gt; Settings &gt; Elevation</strong>, then press <kbd>F5</kbd>.</td></tr>
+<tr><td>The elevations are missing</td><td>Check your internet connection, then press <kbd>F5</kbd>.</td></tr>
+</table>
+
+<h3>NASA Earthdata</h3>
+<p>These problems only concern the <strong>NASA Earthdata SRTM</strong> elevation source.</p>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>The elevations are still missing</td><td>Check your account with <strong>Verify</strong> in <strong>Edit &gt; Settings &gt; Elevation</strong>, then press <kbd>F5</kbd>.</td></tr>
 <tr><td>Verify shows "Wrong credentials"</td><td>Check the username and the password by signing in on the <a href="https://urs.earthdata.nasa.gov">NASA Earthdata site</a>.</td></tr>
 <tr><td>Verify shows "Server unreachable" or "Unable to verify"</td><td>Your credentials may be correct. Check your connection and try again later.</td></tr>
 </table>
+
+<h3>Other problems</h3>
 <p>For any other problem, please <a href="https://github.com/georand/hikecraft/issues">report it on the project page</a>. Include the version shown in <strong>Help &gt; About</strong>.</p>
 
 <h2 id="credits">Credits</h2>
 <ul>
 <li>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></li>
 <li>Map style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)</li>
-<li>Elevation data courtesy of <a href="https://www.earthdata.nasa.gov">NASA Earthdata</a></li>
+<li>Copernicus elevation data: produced using Copernicus WorldDEM-30 &copy; DLR e.V. 2010-2014 and &copy; Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. (<a href="https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf">License</a>)</li>
+<li>SRTM elevation data courtesy of <a href="https://www.earthdata.nasa.gov">NASA Earthdata</a></li>
 </ul>
 <p>HikeCraft is free software under the MIT License. Source code: <a href="https://github.com/georand/hikecraft">github.com/georand/hikecraft</a></p>
 

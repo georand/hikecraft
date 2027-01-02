@@ -314,7 +314,9 @@ class MainWindow(QMainWindow):
           self.mapView.displayTrack(marker.trackID, False)
 
     # set the DEM credentials
-    if not self.getConfigValue('demAuth'):
+    demSource = DEM_SOURCES[self.getConfigValue('demSource')]
+    if ( demSource['registerUrl']
+         and not self.getConfigValue('earthdataAuth') ):
       self.editSettings('Elevation')
 
     self.update()
@@ -783,9 +785,9 @@ class MainWindow(QMainWindow):
       idx = (trackIDs.index(self.currentMarker.trackID)+1) % len(trackIDs)
     self.treeView.selectItem(trackIDs[idx])
 
-  def checkDemAuth(self, username, passwd):
+  def checkDemAuth(self, username, passwd, demSource):
     QApplication.setOverrideCursor(QCursor(Qt.WaitCursor))
-    error =  self.demTiles.checkAuth((username, passwd))
+    error =  self.demTiles.checkAuth((username, passwd), demSource)
     QApplication.restoreOverrideCursor()
     return error
 
@@ -805,8 +807,9 @@ class MainWindow(QMainWindow):
       if self.getConfigValue('demSource') != demSource:
         # dem source has changed -> flush
         self.demTiles.flushTiles(True)
-      if self.demTiles.getAuth() != demAuth:
-        # new credentials -> restart the downloads
+      if ( self.getConfigValue('demSource') != demSource
+           or self.demTiles.getAuth() != demAuth ):
+        # new source or credentials -> restart the downloads
         self.demTiles.onAuthChanged()
         self.tracks.requestMissingElevations()
       if self.getConfigValue('flatSpeed') != flatSpeed:

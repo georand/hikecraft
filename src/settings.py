@@ -39,8 +39,8 @@ DEFAULT_CONFIG = {
     'mapSource': "otm",
   },
   'Elevation':{
-    'demSource': "ed",
-    'demAuth':   "",
+    'demSource': "cop",
+    'earthdataAuth': "", # NASA Earthdata account, for SRTM
     },
   'Hiking':{
     'flatspeed': 4.5,
@@ -70,15 +70,27 @@ MAP_SOURCES = {
 }
 
 DEM_SOURCES = {
+  # 1st source: used when the one in the config file is unknown
+  'cop': {
+    'name': "Copernicus", # prefix of the files in the cache
+    'label': "Copernicus GLO-30",
+    'description': "No account needed.",
+    # {}: tile name, e.g. N45_00_E006_00
+    'url': r'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{}_DEM/Copernicus_DSM_COG_10_{}_DEM.tif',
+    'fileName': r'{}_{}.tif',
+    'registerUrl': None, # no account needed
+    'resolution': 3600}, # rows, with fewer columns above 50° of latitude
   'ed': {
     'name': "EarthData",
+    'label': "NASA Earthdata SRTM",
+    'description': "Requires a free NASA Earthdata account.",
     'url': r'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/{}.SRTMGL1.hgt/{}.SRTMGL1.hgt.zip',
     'fileName': r'{}_{}.SRTMGL1.hgt.zip',
     'registerUrl': "https://urs.earthdata.nasa.gov/users/new",
     'resolution': 3601},
 }
 
-CACHE_MAX_SIZE = 250 # disk cache size in MB
+CACHE_MAX_SIZE = 1000 # disk cache size in MB (a Copernicus tile: about 40 MB)
 
 # maximum number of tiles in memory before flushing
 MAX_MAP_TILES = 500

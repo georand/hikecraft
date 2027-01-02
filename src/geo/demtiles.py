@@ -6,35 +6,46 @@
  date: 2026
 """
 
-'''
-Documentation
-https://lpdaac.usgs.gov/products/srtmgl1v003/
-https://www.arcgis.com/home/item.html?id=cadb028a356046479fcda5207a235560
-'''
-
-from zipfile import ZipFile, BadZipFile
-from struct import unpack as struct_unpack
-from re import search as re_search
+from zipfile import BadZipFile
+from zlib import error as ZlibError
 from math import floor as math_floor
 import threading
-from base64 import b64encode, b64decode
-import requests
+
+import numpy as np
 
 from PySide6.QtCore import (QObject, Signal, Slot,
                             QRunnable, Slot, QThreadPool)
 
 from utils import common
 from settings import *
+from geo.demsources import getDemSource, encodeAuth, NO_DATA
 from utils.download import Download, Cache, TileState, Failures
 
-def encodeAuth(auth):
-  # requests only accepts latin-1 strings, but any bytes
-  return tuple(e.encode('utf-8') if e else None for e in auth)
-
 class DemDownload(Download):
-  def __init__(self, tile, callback, stopEvent, auth = (None, None)):
-    super().__init__(tile, callback, stopEvent, auth)
+  def __init__(self, tile, callback, stopEvent, source):
+    super().__init__(tile, self.onDownloaded, stopEvent,
+                     encodeAuth(source.getAuth()))
     self.tileType = 'demSource'
+    self.source = source
+    self.sendResult = callback
+
+  def onDownloaded(self, tile, errorStatus):
+    # decode the file here, in the download thread, to keep the GUI responsive
+    if not errorStatus:
+      try:
+        tile['decoded'] = self.source.decode(
+          self.cache.path.joinpath(tile['fileName']))
+      except (BadZipFile, ZlibError, EOFError, KeyError, ValueError, OSError):
+        # corrupted file
+        try:
+          self.cache.removeData(tile['fileName'])
+        except OSError: # in use
+          pass
+        errorStatus = 520
+    elif errorStatus == 404 and self.source.isSea(tile['tileID']):
+      tile['decoded'] = np.zeros((2, 2), np.int16) # flat tile at 0 m
+      errorStatus = None
+    self.sendResult(tile, errorStatus)
 
 class DemTiles(QObject):
   tileReceived = Signal(object, object)
@@ -71,27 +82,23 @@ class DemTiles(QObject):
       # tile already beeing downloaded
       return
 
+    source = getDemSource()
     status = self.failures.getBlockingStatus(tileID)
-    if ( not status and (self.authFailed or self.getAuth()[0] is None)
-         and not self.checkTileInCache(latLon) ):
+    if ( not status and source.needsAuth
+         and (self.authFailed or self.getAuth()[0] is None)
+         and not self.cache.check(source.getFileName(tileID)) ):
       status = 401 # no request without valid credentials
     if status:
       # do not insist after a failure
       self.tileReceived.emit(tileID, status)
       return
 
-    tileName = '{}{:02d}{}{:03d}'.format(
-      'S' if lat < 0 else 'N', -lat if lat<0 else lat,
-      'W' if lon < 0 else 'E', -lon if lon<0 else lon)
-    demSource = DEM_SOURCES[common.config.getValue('demSource')]
-    url = demSource['url'].format(tileName, tileName)
-    fileName = demSource['fileName'].format(demSource['name'], tileName)
-    self.tiles[tileID]['url']=url
-    self.tiles[tileID]['fileName']=fileName
+    self.tiles[tileID]['url'] = source.getUrl(tileID)
+    self.tiles[tileID]['fileName'] = source.getFileName(tileID)
     download = DemDownload(tile=self.tiles[tileID],
                            callback=self.downloadDone.emit,
                            stopEvent=self.stopEvent,
-                           auth=encodeAuth(self.getAuth()))
+                           source=source)
     self.tiles[tileID]['state'] = TileState.QUEUED
     self.threadPool.start(download)
 
@@ -100,17 +107,7 @@ class DemTiles(QObject):
     if self.tiles.get(tile['tileID']) is not tile:
       return
     if not errorStatus:
-      # read tile from cache
-      filePath = self.cache.check(tile['fileName'])
-      try:
-        with ZipFile(filePath) as z:
-          fileName = tile['fileName'][:tile['fileName'].rfind('.')] # remove .zip
-          uncompressedFileName = fileName.split('_')[1].split('.')[0]+'.hgt'
-          with z.open(uncompressedFileName,'r') as f:
-            tile['data'] = f.read()
-      except (BadZipFile, KeyError, OSError, TypeError):
-        self.cache.removeData(tile['fileName'])
-        errorStatus = 520
+      tile['data'] = tile.pop('decoded')
 
     tile['state'] = TileState.EMPTY if errorStatus else TileState.LOADED
     if not errorStatus:
@@ -183,55 +180,18 @@ class DemTiles(QObject):
         del self.tiles[tileID]
 
   def getAuth(self):
-    data = common.config.getValue('demAuth')
-    if data:
-      auth = tuple(b64decode(data).decode('utf-8').split(':', 1))
-      if all(auth): # else the fields have been left empty
-        return auth
-    return (None, None)
+    return getDemSource().getAuth()
 
-  def checkAuth(self, auth = None):
+  def checkAuth(self, auth, demSource):
     '''
-    verify credentials for DEM access
-    use the auth tuple(username, password) or the config authentication data
+    verify the credentials auth: tuple(username, password)
+    demSource: key of the source to check
     return None if they are valid, or else an HTTP error code
     '''
-    if not auth:
-      auth = self.getAuth()
-    if not all(auth):
-      return 401
-    try:
-      with requests.session() as s:
-        s.headers={'User-Agent':f'{APP_NAME}/{APP_VER}'}
-        demSource = DEM_SOURCES[common.config.getValue('demSource')]
-        url = demSource['url'].format('N45E006', 'N45E006')
-        redirect = s.get(url, timeout=DOWNLOAD_TIMEOUT)
-        r = s.get(redirect.url, stream=True, auth=encodeAuth(auth),
-                  timeout=DOWNLOAD_TIMEOUT)
-        r.raise_for_status()
-    except requests.exceptions.HTTPError as e:
-      return e.response.status_code
-    # no network
-    except (requests.exceptions.Timeout,
-            requests.exceptions.ConnectionError):
-      return 408
-    except requests.exceptions.RequestException:
-      return 520
-    return None
-
-  def checkTileInCache(self, latLon):
-    lat, lon = math_floor(latLon[0]), math_floor(latLon[1])
-    tileID = (lat, lon)
-    tileName = '{}{:02d}{}{:03d}'.format(
-      'S' if lat < 0 else 'N', -lat if lat<0 else lat,
-      'W' if lon < 0 else 'E', -lon if lon<0 else lon)
-    demSource = DEM_SOURCES[common.config.getValue('demSource')]
-    fileName = demSource['fileName'].format(demSource['name'], tileName)
-    return self.cache.check(fileName)
+    return getDemSource(demSource).checkAuth(auth)
 
   def getElevation(self, latLon):
     '''
-      DEM data are DEM_RESOLUTION x DEM_RESOLUTION big endian int16
       elevation computed using bilinear interpolation
     '''
     tileID = (math_floor(latLon[0]), math_floor(latLon[1]))
@@ -246,24 +206,23 @@ class DemTiles(QObject):
       self.tileAccess.insert(0, tileID)
 
     data= self.tiles[tileID]['data']
-    res= DEM_SOURCES[common.config.getValue('demSource')]['resolution']
+    rows, cols = data.shape
     # get coordinate position in the tile
-    # res samples per side -> res-1 intervals
-    x = (latLon[1] % 1) * (res - 1)
-    y = (1 - latLon[0] % 1) * (res - 1) # row 0 is north
+    # n samples per side -> n-1 intervals
+    x = (latLon[1] % 1) * (cols - 1)
+    y = (1 - latLon[0] % 1) * (rows - 1) # row 0 is north
     # retrieve neighbors values
     v = [[0,0],[0,0]]
     for i in range(0,2):
       for j in range(0,2):
-        xx = min(int(x) + i, res - 1)
-        yy = min(int(y) + j, res - 1) # next row is south
-        pos = (xx + yy * res) * 2
-        v[i][j] = struct_unpack('>h',data[pos:pos+2])[0] # int16 big endian
-    # MOD: -32768 marks missing data, replace it by a valid neighbor
-    valid = [h for row in v for h in row if h != -32768]
+        xx = min(int(x) + i, cols - 1)
+        yy = min(int(y) + j, rows - 1) # next row is south
+        v[i][j] = int(data[yy, xx])
+    # replace the missing data by a valid neighbor
+    valid = [h for row in v for h in row if h != NO_DATA]
     if not valid:
       return MIN_ELEVATION
-    v = [[h if h != -32768 else valid[0] for h in row] for row in v]
+    v = [[h if h != NO_DATA else valid[0] for h in row] for row in v]
     # bilinear interpolation between neighbors
     elevation =  (  v[0][0] * (1 - x % 1) * (1 - y % 1)
                   + v[1][0] * (x % 1)     * (1 - y % 1)
