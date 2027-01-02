@@ -401,6 +401,7 @@ class MainWindow(QMainWindow):
     trackID = self.tracks.createTrack(marker)
     trackName = self.tracks.getName(trackID)
     self.treeView.appendItem(trackID)
+    self.onSelectItem(marker)
 
   @Slot()
   def onTrackExtend(self, marker, newPos):
@@ -590,7 +591,7 @@ class MainWindow(QMainWindow):
     self.actionSaveAs = QAction('Save &As', self)
     self.actionSaveAs.setShortcut(QKeySequence("Ctrl+Shift+S"))
     self.actionSaveAs.triggered.connect(self.onActionSaveAs)
-    self.actionExportPDF = QAction('&Export as PDF', self)
+    self.actionExportPDF = QAction('&Export as PDF Booklet', self)
     self.actionExportPDF.setShortcut(QKeySequence("Ctrl+E"))
     self.actionExportPDF.triggered.connect(self.onActionExportPDF)
     self.actionQuit = QAction('&Quit', self)

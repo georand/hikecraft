@@ -110,7 +110,7 @@ To match your pace, change **Flat speed** on the left: use its arrows, or type a
 
 ### PDF booklet
 
-**File > Export as PDF** creates a booklet with one page per track:
+**File > Export as PDF Booklet** creates a booklet with one page per track. You can also right-click **Tracks** in the sidebar > **Export All as PDF**, or a single track > **Export Item as PDF**.
 
 <img src="./res/booklet.png" alt="Page of a PDF booklet with map, summary and elevation profile" width="500">
 

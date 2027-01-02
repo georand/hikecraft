@@ -17,6 +17,7 @@ from PySide6.QtWidgets import ( QApplication, QDialog, QDialogButtonBox,
 from utils import common
 from settings import *
 from utils.download import Cache
+from geo.credits import getCredits
 from geo.profile import Profile, computeTextSize, triangle
 from geo.geotools import (getMapTileIdFromlatLon, getLatLonFromMapTileId,
                       latLonBoxToZoom, getMapScale, formatHikingTime, )
@@ -345,7 +346,7 @@ class Booklet(QObject):
 
   def paintAttribution(self, bbox):
     # map and elevation credits in the bottom left corner
-    text = self.mapTiles.getAttribution() + '\n' + self.demTiles.getNotice()
+    text = getCredits(complete=True)
     flags = Qt.AlignLeft | Qt.AlignVCenter | Qt.TextWordWrap
     font = QFont()
     font.setPointSize(7)

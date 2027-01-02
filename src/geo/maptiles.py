@@ -161,9 +161,6 @@ class MapTiles(QObject):
   def getTileResolution(self):
     return MAP_SOURCES[common.config.getValue('mapSource')]['resolution']
 
-  def getAttribution(self):
-    return MAP_SOURCES[common.config.getValue('mapSource')]['attribution']
-
   def getMinZoom(self):
     return MAP_SOURCES[common.config.getValue('mapSource')]['minZoom']
 

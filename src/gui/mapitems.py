@@ -117,7 +117,10 @@ class MarkerBase():
   def update(self):
     color1 = QColor(self.mainWindow.getConfigValue('unselectedTrackColor'))
     color2 = QColor(self.mainWindow.getConfigValue('selectedTrackColor'))
-    if self.markerSelected:
+    # a selected single point looks like a selected track, the contour is only
+    # needed to distinguish the selected point from the others in a track
+    isPoint = self.mainWindow.tracks.getNbTrackPoints(self.trackID) == 1
+    if self.markerSelected and not isPoint:
       self.setBrush(color1)
       self.setPen(color2)
     else:

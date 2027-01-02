@@ -6,7 +6,7 @@
  date: 2026
 """
 
-from PySide6.QtWidgets import (QApplication, QTreeView, QMenu )
+from PySide6.QtWidgets import (QApplication, QTreeView, QMenu, QStyle )
 from PySide6.QtGui import (QStandardItemModel, QStandardItem, QAction,)
 from PySide6.QtCore import (Qt, Signal, QModelIndex,
                             QItemSelectionModel, QItemSelection,
@@ -210,6 +210,9 @@ class TreeView(QTreeView):
     item = self.model().itemFromIndex(idx)
     self.mainWindow.trackDelete.emit(item.data(Qt.UserRole))
 
+  def onExportAllToPDF(self):
+    self.mainWindow.trackExportToPDF.emit(None) # None: all the tracks
+
   def onExportTrackToPDF(self):
     idx = self.currentIndex()
     if not idx.isValid():
@@ -250,7 +253,18 @@ class TreeView(QTreeView):
     else:
       super().keyPressEvent(event)
 
+  def initViewItemOption(self, option):
+    super().initViewItemOption(option)
+    # keep the same highlight color when the focus is on the map or the profile
+    if self.isActiveWindow():
+      option.state |= QStyle.State_Active
+
   def contextMenuEvent(self, event):
+    idx = self.indexAt(event.pos())
+    if idx.isValid() and not self.selectionModel().isSelected(idx):
+      # clicking "Tracks" or "Points" unselects the current track, and then
+      # the whole list: select the clicked item again
+      self.selectionModel().select(idx, QItemSelectionModel.ClearAndSelect)
     sel = self.selectionModel().selectedIndexes()
     if not sel:
       return
@@ -259,12 +273,17 @@ class TreeView(QTreeView):
     contextMenu = QMenu(self)
 
     if item is self.points or item is self.tracks:
-      action = QAction("Save As...", self)
+      action = QAction("Save All As...", self)
       action.triggered.connect(self.onSaveAll)
       contextMenu.addAction(action)
       action = QAction("Remove All", self)
       action.triggered.connect(self.onRemoveAll)
       contextMenu.addAction(action)
+      if item is self.tracks:
+        action = QAction("Export All as PDF", self)
+        action.triggered.connect(self.onExportAllToPDF)
+        action.setEnabled(self.tracks.hasChildren())
+        contextMenu.addAction(action)
     else:
       isTrack = item.parent() is self.tracks # else a single point
       if isTrack:

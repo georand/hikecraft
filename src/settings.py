@@ -49,11 +49,17 @@ DEFAULT_CONFIG = {
 
 #######################################################################
 
+# credits of the sources:
+# attribution: short version, displayed on the map
+# notice: complete version, for the exported documents
+
 MAP_SOURCES = {
   'otm': {
     'name': "OpenTopoMap",
-    'attribution': "Map data © OpenStreetMap contributors, SRTM | "
-                   "Map style © OpenTopoMap (CC-BY-SA)",
+    'attribution': "Map data: © OpenStreetMap | Map style: © OpenTopoMap",
+    'notice': "Map data: © OpenStreetMap contributors | "
+              "Map style: © OpenTopoMap (CC-BY-SA)",
+    'elevation': "SRTM (NASA Earthdata)", # source of the relief on the map
     'url': r'https://tile.opentopomap.org/{}/{}/{}.png',
     'fileName': '{}_{}_{}_{}.png',
     'minZoom': 1,
@@ -61,7 +67,9 @@ MAP_SOURCES = {
     'resolution': 256},
   'osm': {
     'name': "OpenStreetMap",
-    'attribution': "© OpenStreetMap contributors",
+    'attribution': "Map data: © OpenStreetMap",
+    'notice': "Map data: © OpenStreetMap contributors",
+    'elevation': None, # no relief on the map
     'url': r'https://tile.openstreetmap.org/{}/{}/{}.png',
     'fileName': '{}_{}_{}_{}.png',
     'minZoom': 1,
@@ -75,10 +83,9 @@ DEM_SOURCES = {
     'name': "Copernicus", # prefix of the files in the cache
     'label': "Copernicus GLO-30",
     'description': "No account needed.",
-    'attribution': "Elevation data: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 "
-                   "and © Airbus Defence and Space GmbH 2014-2018",
-    # wording required by the license, for the exported documents
-    'notice': "Elevation data: produced using Copernicus WorldDEM-30 "
+    'attribution': "Copernicus (© DLR, © Airbus)",
+    # wording required by the license
+    'notice': "produced using Copernicus WorldDEM-30 "
               "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH "
               "2014-2018 provided under COPERNICUS by the European Union "
               "and ESA; all rights reserved",
@@ -91,8 +98,8 @@ DEM_SOURCES = {
     'name': "EarthData",
     'label': "NASA Earthdata SRTM",
     'description': "Requires a free NASA Earthdata account.",
-    'attribution': "Elevation data: NASA Earthdata (SRTM)",
-    'notice': "Elevation data: NASA Earthdata (SRTM)",
+    'attribution': "SRTM (NASA Earthdata)",
+    'notice': "SRTM (NASA Earthdata)",
     'url': r'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/{}.SRTMGL1.hgt/{}.SRTMGL1.hgt.zip',
     'fileName': r'{}_{}.SRTMGL1.hgt.zip',
     'registerUrl': "https://urs.earthdata.nasa.gov/users/new",

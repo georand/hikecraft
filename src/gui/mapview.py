@@ -18,6 +18,7 @@ from gui.mapscene import MapScene
 from gui.dialogs import RenameDialog
 from gui.mapitems import (MarkerBase, Marker, MarkerStart, MarkerEnd,
                           Line, ExtendingLine)
+from geo.credits import getCredits
 from geo.geotools import latLonBoxToZoom, getMapScale
 
 itemTypeMap = {"MarkerBase": MarkerBase, "Marker": Marker,
@@ -65,7 +66,7 @@ class MapView(QGraphicsView):
     self.attributionLabel = QLabel(parent=self)
     self.attributionLabel.setStyleSheet(
       "color:black; background-color:rgba(255,255,255,180);"
-      "font-size:8pt; padding:2px;")
+      "font-size:7pt; padding:2px;")
     self.attributionLabel.setAttribute(Qt.WA_TransparentForMouseEvents)
     self.updateAttribution()
 
@@ -520,9 +521,7 @@ class MapView(QGraphicsView):
     '''
     display the map and elevation credits in the bottom left corner
     '''
-    self.attributionLabel.setText(
-      self.mainWindow.mapTiles.getAttribution() + '\n'
-      + self.mainWindow.demTiles.getAttribution())
+    self.attributionLabel.setText(getCredits())
     self.attributionLabel.adjustSize()
     self.attributionLabel.move(
       5, self.rect().height() - self.attributionLabel.height() - 5)
