@@ -91,7 +91,8 @@ The sidebar on the left lists all your tracks and single points. Use it to find,
 | Show an item on the map | Click it |
 | Rename an item | Double-click its name |
 | Reorder the items | Drag an item up or down. The pages of the PDF booklet follow the order of the tracks |
-| Save, delete or export a single item | Right-click it |
+| Save, delete or export a single track | Right-click it |
+| Delete a single point | Right-click it |
 
 ### Profile view
 

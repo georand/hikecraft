@@ -257,15 +257,18 @@ class TreeView(QTreeView):
       action.triggered.connect(self.onRemoveAll)
       contextMenu.addAction(action)
     else:
-      action = QAction("Save As...", self)
-      action.triggered.connect(self.onSaveItem)
-      contextMenu.addAction(action)
+      isTrack = item.parent() is self.tracks # else a single point
+      if isTrack:
+        action = QAction("Save As...", self)
+        action.triggered.connect(self.onSaveItem)
+        contextMenu.addAction(action)
       action = QAction("Delete Item", self)
       action.triggered.connect(self.onRemoveItem)
       contextMenu.addAction(action)
-      action = QAction("Export Item as PDF", self)
-      action.triggered.connect(self.onExportTrackToPDF)
-      contextMenu.addAction(action)
+      if isTrack:
+        action = QAction("Export Item as PDF", self)
+        action.triggered.connect(self.onExportTrackToPDF)
+        contextMenu.addAction(action)
 
     contextMenu.exec(event.globalPos())
 
