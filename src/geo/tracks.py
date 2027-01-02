@@ -434,12 +434,14 @@ class Tracks():
 
     return data
 
+  def getMissingDemTiles(self):
+    # IDs of the DEM tiles of the markers whose elevation is unknown
+    return { (math_floor(m.latLon[0]), math_floor(m.latLon[1]))
+             for track in self.tracks.values() for m in track['markers']
+             if m.ele == MIN_ELEVATION }
+
   def requestMissingElevations(self):
-    # request the DEM tiles of the markers whose elevation is unknown
-    tileIDs = { (math_floor(m.latLon[0]), math_floor(m.latLon[1]))
-                for track in self.tracks.values() for m in track['markers']
-                if m.ele == MIN_ELEVATION }
-    for tileID in tileIDs:
+    for tileID in self.getMissingDemTiles():
       self.demTiles.downloadTile(tileID)
 
   def updateElevationWithNewDemTile(self, tileID):

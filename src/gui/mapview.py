@@ -6,7 +6,7 @@
  source: https://github.com/georand/hikecraft
 """
 
-from math import pow as math_pow, log as math_log
+from math import pow as math_pow, log as math_log, floor as math_floor
 from html import escape as html_escape
 
 from PySide6.QtWidgets import (QApplication, QGraphicsView, QGraphicsScene,
@@ -78,6 +78,9 @@ class MapView(QGraphicsView):
     self.attributionLabel.setAttribute(Qt.WA_TransparentForMouseEvents)
     self.updateAttribution()
 
+    # the scale depends on the latitude
+    self.scene().sceneRectChanged.connect(lambda: self.updateScaleLegend())
+
   def paintEvent(self, event):
     super().paintEvent(event)
 
@@ -90,9 +93,9 @@ class MapView(QGraphicsView):
     painter.drawLine(line)
 
     # add markers along the scale line
-    d = max (4, line.length() // 100)
-    for i in range(0, d+1):
-      x = line.p1().x() + i*line.length()/d
+    # (5 intervals, to get round values for scales starting with 1, 2 or 5)
+    for i in range(6):
+      x = line.p1().x() + i*line.length()/5
       l = QLineF(x, line.p1().y(), x, line.p1().y()-10)
       painter.drawLine(l)
 
@@ -506,24 +509,27 @@ class MapView(QGraphicsView):
     scales = getMapScale(latLon, zoom,
                          tileDim=self.scene().getTileResolution())
     meterPerPixel = scales['meterPerPixel']
-    targetedPixelLength = int(self.rect().width() / 10)
-    scaleInMeters = int(math_pow(10,
-        round(math_log(targetedPixelLength * meterPerPixel) / math_log(10))))
-    scaleInPixels = int(scaleInMeters/ meterPerPixel)
+    # closest value to 1/10 of the width, among 1, 2, 5, 10, 20, 50...
+    targetedMeters = self.rect().width() / 10 * meterPerPixel
+    power = math_pow(10, math_floor(math_log(targetedMeters, 10)))
+    scaleInMeters = min((step * power for step in (1, 2, 5, 10)),
+                        key=lambda m: abs(math_log(m / targetedMeters)))
+    scaleInPixels = round(scaleInMeters / meterPerPixel)
 
     p2 = QPointF(self.rect().width()-20, self.rect().height()-20)
     p1 = QPointF(p2.x() - scaleInPixels,  p2.y())
     self.scaleLegendLine = QLineF(p1, p2)
 
     if scaleInMeters < 1000:
-      text =f'{scaleInMeters:.1f}m'
+      text = f'{scaleInMeters:g} m'
     else:
-      text = f'{scaleInMeters/1000:.1f}km'
+      text = f'{scaleInMeters/1000:g} km'
     self.scaleLegendLabel.setText(text)
     self.scaleLegendLabel.adjustSize()
     rect = self.scaleLegendLabel.rect()
     self.scaleLegendLabel.move(p2.x() - rect.width(),
                                p2.y() - rect.height() - 10)
+    self.viewport().update()
 
   def updateAttribution(self):
     '''

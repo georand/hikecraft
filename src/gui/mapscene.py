@@ -260,6 +260,16 @@ class MapScene(QGraphicsScene):
   def getVisibleSceneLatLonCenter(self):
     return self.getLatLonFromXY(self.sceneRect().center())
 
+  def isSmallerThanDemTile(self):
+    '''
+    return True if the visible map covers less than 1° x 1°
+    '''
+    degPerPixel = 360 / (2**self.zoom * self.getTileResolution())
+    lat = self.getVisibleSceneLatLonCenter()[0]
+    return ( self.sceneRect().width() * degPerPixel < 1
+             and self.sceneRect().height() * degPerPixel
+                 * math.cos(math.radians(lat)) < 1 )
+
   def getZoom(self):
     return self.zoom
 

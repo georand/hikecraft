@@ -8,10 +8,12 @@
 
 from math import floor as math_floor
 
-from PySide6.QtCore import (Qt, Signal, QObject, QTimer, Slot, QPoint, QRect, )
+from PySide6.QtCore import (Qt, Signal, QObject, QTimer, Slot, QPoint,
+                            QPointF, QRect, QRectF, )
 from PySide6.QtGui import (QPdfWriter, QPageSize, QPageLayout,
                            QPainter, QColor, QPalette, QBrush, QPen, QFont,
-                           QFontMetrics, QPolygon, QPixmap, QCursor)
+                           QFontMetrics, QPolygon, QPixmap, QCursor,
+                           QTextDocument, QPainterPath, QFontMetricsF)
 from PySide6.QtWidgets import ( QApplication, QDialog, QDialogButtonBox,
                                 QProgressBar, QVBoxLayout)
 
@@ -19,7 +21,8 @@ from utils import common
 from settings import *
 from utils.download import Cache
 from geo.credits import getCredits
-from geo.profile import Profile, computeTextSize, triangle
+from geo.profile import (Profile, computeTextSize, getDistLabels,
+                         triangle, )
 from geo.geotools import (getMapTileIdFromlatLon, getLatLonFromMapTileId,
                       latLonBoxToZoom, getMapScale, formatHikingTime, )
 
@@ -118,7 +121,18 @@ class Booklet(QObject):
 
     self.spacer = paintRect.width() * 0.02
     titleHeight = paintRect.height() * 1/30
-    mapHeight = paintRect.height() * 4/5
+    # mention of the application at the bottom of each page
+    self.footer = QTextDocument()
+    self.footer.documentLayout().setPaintDevice(self.pdfWriter)
+    font = QFont()
+    font.setPointSize(7)
+    self.footer.setDefaultFont(font)
+    self.footer.setDocumentMargin(0)
+    self.footer.setDefaultStyleSheet("a {color:black; text-decoration:none;}")
+    self.footer.setHtml(TEXT_BOOKLET_FOOTER)
+    footerHeight = self.footer.size().height() + self.spacer/2
+    height = paintRect.height() - footerHeight
+    mapHeight = paintRect.height() * 4/5 - footerHeight
     profileWidth = paintRect.width() * 3/4
 
     self.rectTitle = QRect(0,0, paintRect.width(), titleHeight)
@@ -126,11 +140,14 @@ class Booklet(QObject):
     self.rectProfile = QRect(paintRect.width()-profileWidth,
                              mapHeight+titleHeight+2*self.spacer,
                              profileWidth,
-                             paintRect.height()-mapHeight-titleHeight-2*self.spacer)
+                             height-mapHeight-titleHeight-2*self.spacer)
     self.rectSummary = QRect(0,
                              mapHeight+titleHeight+2*self.spacer,
                              paintRect.width()-profileWidth-self.spacer,
-                             paintRect.height()-mapHeight-titleHeight-2*self.spacer)
+                             height-mapHeight-titleHeight-2*self.spacer)
+
+    self.footerPos = QPoint((paintRect.width() - self.footer.idealWidth()) / 2,
+                            paintRect.height() - self.footer.size().height())
 
     self.totalPages = len(self.selectedTrackIds)
     self.pageNum = 0
@@ -217,6 +234,8 @@ class Booklet(QObject):
 
     self.paintSummary(data, self.rectSummary)
 
+    self.paintFooter()
+
     self.pageNum += 1
     self.progress.emit(self.pageNum / self.totalPages * 100)
     # let the GUI handle its events between two pages
@@ -302,6 +321,7 @@ class Booklet(QObject):
     TLLL = getLatLonFromMapTileId(self.TLTile)
     BRLL = getLatLonFromMapTileId(self.BRTile)
     pixPainter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    trackPoints = [] # close points all along the track
     for i, m in enumerate(markers):
       x = int( (m.latLon[1] - TLLL[1]) / (BRLL[1] - TLLL[1])
               * pixmap.width())
@@ -311,20 +331,41 @@ class Booklet(QObject):
         pen = QPen(QColor(0,0,255), 3)
         pixPainter.setPen(pen)
         pixPainter.drawLine(x0, y0, x, y)
+        n = max(abs(x - x0), abs(y - y0)) // 4 + 1
+        trackPoints += [QPointF(x0 + (x - x0)*j/n, y0 + (y - y0)*j/n)
+                        for j in range(n)]
       else:
         # start triangle
         pixPainter.setPen(Qt.transparent)
         pixPainter.setBrush(QColor(0, 0, 255))
         pixPainter.drawPolygon(triangle(x, y, 20))
+        usedRects = [QRectF(x - 12, y - 14, 24, 24)]
+        start = QPointF(x, y)
       x0, y0 = x, y
     # finnish square
     pixPainter.setPen(Qt.transparent)
     pixPainter.setBrush(QColor(0, 0, 255))
     s = 20
     pixPainter.drawRect(x-s/2, y-s/2, s, s)
+    usedRects.append(QRectF(x-s/2, y-s/2, s, s))
+    finish = QPointF(x, y)
+
+    # part of the pixmap that fits the paint rectangle
+    delta = [int(abs(bbox.width()  - pixmap.rect().width())),
+             int(abs(bbox.height() - pixmap.rect().height()))]
+    pixmapRect =  QRect(delta[0]/2, delta[1]/2,
+                         pixmap.rect().width()  - 1*delta[0],
+                         pixmap.rect().height() - 1*delta[1])
+
+    # texts: (position of the symbol, space around it, text)
+    if (finish - start).manhattanLength() < 20: # loop
+      labels = [(finish, 15, TEXT_BOOKLET_START_FINISH)]
+    else:
+      labels = [(start, 15, TEXT_BOOKLET_START),
+                (finish, 15, TEXT_BOOKLET_FINISH)]
 
     # draw the distance markers
-    for m in distMarkers:
+    for m, text in zip(distMarkers, getDistLabels(distMarkers)):
       x = int( (m['lon'] - TLLL[1]) / (BRLL[1] - TLLL[1])
               * pixmap.width())
       y = int( (m['lat'] - TLLL[0]) / (BRLL[0] - TLLL[0])
@@ -333,21 +374,52 @@ class Booklet(QObject):
       pixPainter.setBrush(QColor(0, 0, 255))
       s = 12
       pixPainter.drawEllipse(x-s/2, y-s/2, s, s)
+      labels.append((QPointF(x, y), 9, text))
+      usedRects.append(QRectF(x-s/2, y-s/2, s, s))
+    self.paintLabels(pixPainter, labels, trackPoints, usedRects,
+                     QRectF(pixmapRect))
     pixPainter.end()
 
-    # crop the pixmap to fit the paint rectangle
-    delta = [int(abs(bbox.width()  - pixmap.rect().width())),
-             int(abs(bbox.height() - pixmap.rect().height()))]
-    pixmapRect =  QRect(delta[0]/2, delta[1]/2,
-                         pixmap.rect().width()  - 1*delta[0],
-                         pixmap.rect().height() - 1*delta[1])
     self.painter.drawPixmap(QPoint(bbox.x(),bbox.y()),pixmap, pixmapRect)
     self.paintAttribution(bbox)
     self.paintFrame(bbox)
 
+  def paintLabels(self, painter, labels, trackPoints, usedRects, visibleRect):
+    '''
+    write a text beside each symbol, on the side with the most free space
+    labels: list of (position of the symbol, space around it, text)
+    usedRects: areas already used by the symbols
+    '''
+    font = QFont(self.font)
+    font.setPixelSize(20)
+    font.setBold(True)
+    metrics = QFontMetricsF(font)
+    for pos, space, label in labels:
+      w, h = metrics.horizontalAdvance(label) + 4, metrics.capHeight() + 6
+      bestScore = None
+      # right, left, above, below, then the corners
+      for dx, dy in ((1,0), (-1,0), (0,-1), (0,1),
+                     (1,-1), (1,1), (-1,-1), (-1,1)):
+        center = pos + QPointF(dx * (w/2 + space), dy * (h/2 + space))
+        rect = QRectF(center.x() - w/2, center.y() - h/2, w, h)
+        score = sum(1 for p in trackPoints if rect.contains(p))
+        score += 1000 * sum(1 for r in usedRects if rect.intersects(r))
+        if not visibleRect.contains(rect):
+          score += 100000
+        if bestScore is None or score < bestScore:
+          bestScore, bestRect = score, rect
+      usedRects.append(bestRect)
+
+      # white outline, to be readable on the map
+      path = QPainterPath()
+      path.addText(bestRect.left() + 2, bestRect.bottom() - 3, font, label)
+      painter.strokePath(path, QPen(Qt.white, 5, Qt.SolidLine, Qt.RoundCap,
+                                    Qt.RoundJoin))
+      painter.fillPath(path, QColor(0, 0, 255))
+
   def paintAttribution(self, bbox):
-    # map and elevation credits in the bottom left corner
-    text = getCredits(complete=True)
+    # same credits as on the map view, in the bottom left corner
+    text = getCredits()
     flags = Qt.AlignLeft | Qt.AlignVCenter | Qt.TextWordWrap
     font = QFont()
     font.setPointSize(7)
@@ -395,15 +467,38 @@ class Booklet(QObject):
     sAscent = f"+{data['totalAscent']:.0f}m"
     sDescent = f"-{data['totalDescent']:.0f}m"
 
-    s = " Total Distance: {}\n Total Time:        {}\n Total Ascent:    {}\n Total Descent: \t{}".format(sDist, sTime, sAscent, sDescent)
+    sSpeed = f"{common.config.getValue('flatSpeed'):.1f}km/h"
 
-    w, h = computeTextSize(self.font, s)
-#    bbox.moveTop(bbox.top() + (bbox.height() - 4*h)/2)
-    rect= QRect(bbox.x(), bbox.top() + (bbox.height() - 4*h)/2,
-                 bbox.width(), bbox.height())
+    labels = "Total Distance:\nTotal Time:\nTotal Ascent:\nTotal Descent:\nFlat Speed:"
+    values = "\n".join([sDist, sTime, sAscent, sDescent, sSpeed])
+
+    metrics = self.painter.fontMetrics()
+    space = metrics.horizontalAdvance(' ')
     self.painter.setPen(QPen(QColor(PROFILE_COLORS[1]), 1))
-    self.painter.drawText(rect, s)
+
+    # title on the first line
+    font = QFont(self.font)
+    font.setBold(True)
+    self.painter.setFont(font)
+    self.painter.drawText(bbox.adjusted(0, space, 0, 0),
+                          Qt.AlignHCenter | Qt.AlignTop, TEXT_BOOKLET_SUMMARY)
+    self.painter.setFont(self.font)
+
+    # two columns below the title
+    rect = bbox.adjusted(space, space + metrics.height(), 0, 0)
+    flags = Qt.AlignLeft | Qt.AlignVCenter
+    self.painter.drawText(rect, flags, labels)
+    rect.setLeft(rect.left() + space
+                 + metrics.boundingRect(rect, flags, labels).width())
+    self.painter.drawText(rect, flags, values)
     self.paintFrame(bbox)
+
+  def paintFooter(self):
+    # the text document makes the link clickable
+    self.painter.save()
+    self.painter.translate(self.footerPos)
+    self.footer.drawContents(self.painter)
+    self.painter.restore()
 
   def paintFrame(self, bbox):
     pen = QPen(QColor(0,0,0),3)

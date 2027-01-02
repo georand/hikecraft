@@ -49,16 +49,13 @@ DEFAULT_CONFIG = {
 
 #######################################################################
 
-# credits of the sources:
-# attribution: short version, displayed on the map
-# notice: complete version, for the exported documents
+# attribution: credits of the source, displayed on the map and in the booklet
+# (the complete credits are in the README and in the help)
 
 MAP_SOURCES = {
   'otm': {
     'name': "OpenTopoMap",
     'attribution': "Map data: © OpenStreetMap | Map style: © OpenTopoMap",
-    'notice': "Map data: © OpenStreetMap contributors | "
-              "Map style: © OpenTopoMap (CC-BY-SA)",
     'elevation': "SRTM (NASA Earthdata)", # source of the relief on the map
     'url': r'https://tile.opentopomap.org/{}/{}/{}.png',
     'fileName': '{}_{}_{}_{}.png',
@@ -68,7 +65,6 @@ MAP_SOURCES = {
   'osm': {
     'name': "OpenStreetMap",
     'attribution': "Map data: © OpenStreetMap",
-    'notice': "Map data: © OpenStreetMap contributors",
     'elevation': None, # no relief on the map
     'url': r'https://tile.openstreetmap.org/{}/{}/{}.png',
     'fileName': '{}_{}_{}_{}.png',
@@ -84,11 +80,6 @@ DEM_SOURCES = {
     'label': "Copernicus GLO-30",
     'description': "No account needed.",
     'attribution': "Copernicus (© DLR, © Airbus)",
-    # wording required by the license
-    'notice': "produced using Copernicus WorldDEM-30 "
-              "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH "
-              "2014-2018 provided under COPERNICUS by the European Union "
-              "and ESA; all rights reserved",
     # {}: tile name, e.g. N45_00_E006_00
     'url': r'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{}_DEM/Copernicus_DSM_COG_10_{}_DEM.tif',
     'fileName': r'{}_{}.tif',
@@ -99,7 +90,6 @@ DEM_SOURCES = {
     'label': "NASA Earthdata SRTM",
     'description': "Requires a free NASA Earthdata account.",
     'attribution': "SRTM (NASA Earthdata)",
-    'notice': "SRTM (NASA Earthdata)",
     'url': r'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/{}.SRTMGL1.hgt/{}.SRTMGL1.hgt.zip',
     'fileName': r'{}_{}.SRTMGL1.hgt.zip',
     'registerUrl': "https://urs.earthdata.nasa.gov/users/new",
@@ -134,6 +124,10 @@ TREE_MAX_WIDTH = 1/5
 # minimum space between the last time mark of the profile and the total time
 TIME_MARK_SPACE = 5 # in characters
 
+# delay between two updates of the download messages in the status bar
+STATUS_REFRESH = 1000 # in ms
+STATUS_ERROR_COLOR = "#D06000" # readable on light and dark backgrounds
+
 #####################################################################
 
 RESOURCE_DIR = "./res"
@@ -156,3 +150,33 @@ TEXT_NO_HELP = """The help file is not available.<BR>Please visit the project pa
 <a href='https://github.com/georand/hikecraft'>https://github.com/georand/hikecraft</a>"""
 TEXT_UNSAVE = "<b>Do you want to save the changes you made?<b>"
 TEXT_BOOKLET_TITLE = " Printing booklet to PDF File"
+TEXT_BOOKLET_SUMMARY = "Estimates"
+TEXT_BOOKLET_START = "Start"
+TEXT_BOOKLET_FINISH = "Finish"
+TEXT_BOOKLET_START_FINISH = "Start / Finish" # same place
+TEXT_BOOKLET_FOOTER = (f"Made with {APP_NAME} © 2026 {APP_AUTHOR} | "
+  "<a href='https://github.com/georand/hikecraft'>https://github.com/georand/hikecraft</a>")
+
+# status bar, left: mouse position
+TEXT_STATUS_LATLON = "{:.5f}, {:.5f}"
+TEXT_STATUS_LATLON_TIP = "Coordinates of the mouse position"
+TEXT_STATUS_ELEVATION = "▲ {}m"
+TEXT_STATUS_NO_ELEVATION = "▲ -"
+TEXT_STATUS_ELEVATION_TIP = ("Elevation at the mouse position.\n"
+                             "Zoom in to get it in a new area")
+TEXT_STATUS_ZOOM = "Zoom {}"
+TEXT_STATUS_ZOOM_TIP = "Zoom level of the map"
+# status bar, right: downloads
+TEXT_STATUS_DOWNLOADING = "Downloading: {}"
+TEXT_STATUS_DOWNLOADING_ELEVATIONS = "elevations ({})"
+TEXT_STATUS_DOWNLOADING_MAPS = "maps ({})"
+TEXT_STATUS_NO_LOGIN = "NASA login missing, click to enter it"
+TEXT_STATUS_BAD_LOGIN = "NASA login refused, click to change it"
+TEXT_STATUS_UNREACHABLE = "Server unreachable, F5 to retry"
+TEXT_STATUS_NO_DATA = "No elevation data for some points"
+TEXT_STATUS_MISSING = "Some maps or elevations are missing, F5 to retry"
+# status bar, right: sources
+TEXT_STATUS_MAP_SOURCE = "Map: {}"
+TEXT_STATUS_MAP_SOURCE_TIP = "Map source, click to change it"
+TEXT_STATUS_DEM_SOURCE = "Elevation: {}"
+TEXT_STATUS_DEM_SOURCE_TIP = "Elevation source, click to change it"

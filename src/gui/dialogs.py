@@ -18,7 +18,7 @@ from PySide6.QtWidgets import ( QApplication, QWidget, QDialog, QListWidget,
                                 QSpacerItem, QSizePolicy,)
 from PySide6.QtGui import (QFont, QFontMetrics, QCursor, QPalette,
                            QDoubleValidator, )
-from PySide6.QtCore import (Qt, QCoreApplication, QTimer)
+from PySide6.QtCore import (Qt, QCoreApplication, QTimer, Signal)
 
 from utils import common
 from settings import *
@@ -70,6 +70,25 @@ class TextLabel(QLabel):
     if sunken:
       self.setFrameShape(QFrame.Box)
       self.setFrameShadow(QFrame.Sunken)
+
+######################################################################
+
+class ClickableLabel(QLabel):
+  clicked = Signal()
+
+  def __init__(self, parent=None):
+    super().__init__(parent=parent)
+    self.setClickable(True)
+
+  def setClickable(self, clickable):
+    self.clickable = clickable
+    self.setCursor(Qt.PointingHandCursor if clickable else Qt.ArrowCursor)
+
+  def mousePressEvent(self, event):
+    if self.clickable and event.button() == Qt.LeftButton:
+      self.clicked.emit()
+    else:
+      super().mousePressEvent(event)
 
 ######################################################################
 

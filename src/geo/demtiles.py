@@ -192,7 +192,7 @@ class DemTiles(QObject):
 
   def getElevation(self, latLon):
     '''
-      elevation computed using bilinear interpolation
+    return MIN_ELEVATION and request the tile if it is not loaded yet
     '''
     tileID = (math_floor(latLon[0]), math_floor(latLon[1]))
 
@@ -205,7 +205,18 @@ class DemTiles(QObject):
       self.tileAccess.remove(tileID)
       self.tileAccess.insert(0, tileID)
 
-    data= self.tiles[tileID]['data']
+    return self.getLoadedElevation(latLon)
+
+  def getLoadedElevation(self, latLon):
+    '''
+      elevation computed using bilinear interpolation
+      return MIN_ELEVATION if the tile is not loaded, without requesting it
+    '''
+    tileID = (math_floor(latLon[0]), math_floor(latLon[1]))
+    data = self.tiles[tileID]['data'] if tileID in self.tiles else None
+    if data is None:
+      return MIN_ELEVATION
+
     rows, cols = data.shape
     # get coordinate position in the tile
     # n samples per side -> n-1 intervals

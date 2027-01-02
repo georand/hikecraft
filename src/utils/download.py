@@ -25,6 +25,11 @@ class TileState(Enum):
     RUNNING = auto()
     LOADED = auto()
 
+def getNbDownloads(tiles):
+  # number of tiles waiting or being downloaded (or read from the cache)
+  return sum(tile['state'] in (TileState.QUEUED, TileState.RUNNING)
+             for tile in tiles.values())
+
 class Failures():
   '''
   Remember the failed downloads, to limit the requests sent to the servers:
@@ -74,6 +79,10 @@ class Failures():
     if failure['until'] is not None and monotonic() >= failure['until']:
       return None
     return failure['status']
+
+  def getErrors(self, tileIDs):
+    # errors of the tiles that are in tileIDs
+    return {f['status'] for k, f in self.tiles.items() if k in tileIDs}
 
   def willRetry(self, tileID):
     failure = self.tiles.get(tileID)

@@ -8,7 +8,7 @@
 
 import math
 
-from PySide6.QtCore import (Qt, QPoint, QRect, QLine, )
+from PySide6.QtCore import (Qt, QPoint, QPointF, QRect, QLine, )
 from PySide6.QtGui import (QPainter, QPixmap, QColor, QBrush, QPen, QFont,
                            QFontMetrics, QPolygon, )
 
@@ -30,6 +30,14 @@ def computeTextSize(font, text='', nbChars=1):
 
 def formatElevation(elevation):
   return f" {elevation:.0f}m" if elevation != MIN_ELEVATION else " -"
+
+def getDistLabels(distMarkers):
+  # texts of the distance markers, with the decimals needed by the 1st one
+  if not distMarkers:
+    return []
+  value = distMarkers[0]['value']
+  decimals = 0 if value >= 1000 else 1 if value >= 100 else 2
+  return [f"{m['value']/1000:.{decimals}f}km" for m in distMarkers]
 
 def triangle(x, y, height):
   s1 = height
@@ -132,17 +140,16 @@ class Profile():
 
     # distance increments
     markers = self.curve['distMarkers']
-    if markers:
-      s = "{:.0f}km" if markers[0]['value'] >= 1000 else "{:.1f}km"
-    for m in markers:
+    for m, text in zip(markers, getDistLabels(markers)):
       line = QLine(m['x'], pixmap.rect().height(),
                    m['x'], m['y'])
       pixPainter.setPen(QPen(QColor(colors[2]), 3))
       pixPainter.drawLine(line)
-      text = s.format(m['value']/1000)
       w, h = computeTextSize(self.font, text)
       painter.setPen(QPen(QColor(colors[1]), 1))
-      pos = QPoint (bbox.left() + self.textDim[0] + m['x'] - w/2,
+      # keep the last one inside the frame
+      maxX = bbox.right() - painter.fontMetrics().horizontalAdvance(text) - 6
+      pos = QPoint (min(bbox.left() + self.textDim[0] + m['x'] - w/2, maxX),
                     bbox.bottom() - h/4)
       painter.drawText(pos, text)
 
@@ -150,6 +157,13 @@ class Profile():
     painter.drawPixmap(QPoint(bbox.x() + self.textDim[0],
                               bbox.y() + self.textDim[1]),
                        pixmap, pixmap.rect())
+
+    # same dots as on the map
+    painter.setPen(QPen(Qt.white, 2))
+    painter.setBrush(QColor(colors[0]))
+    for m in markers:
+      painter.drawEllipse(QPointF(bbox.x() + self.textDim[0] + m['x'],
+                                  bbox.y() + self.textDim[1] + m['y']), 7, 7)
 
     # total time on the right
     painter.setPen(QPen(QColor(colors[1]), 1))
@@ -183,15 +197,3 @@ class Profile():
     pos = QPoint(bbox.left(), bbox.bottom() - self.textDim[1])
     painter.setPen(QPen(QColor(colors[1]), 1))
     painter.drawText(pos, s)
-
-    #Start
-    painter.setPen(Qt.transparent)
-    painter.setBrush(QColor(colors[0]))
-    painter.drawPolygon(triangle(bbox.left() + self.textDim[0],
-                                 bbox.bottom() - 12, 20))
-    #End
-    painter.setPen(Qt.transparent)
-    painter.setBrush(QColor(colors[0]))
-    s = 20
-    painter.drawRect(bbox.left() + self.width + self.textDim[0] -s/2,
-                     bbox.bottom() -s/2 - 12, s, s )

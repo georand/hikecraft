@@ -24,6 +24,7 @@ from PySide6.QtCore import (Qt, QEvent, Slot, Signal, QCoreApplication,
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 from utils import common
+from utils.download import getNbDownloads
 from settings import *
 from gui.dialogs import *
 from gui.mapview import MapView
@@ -31,6 +32,7 @@ from gui.profileview import ProfileView
 from gui.treeview import TreeView
 from geo.maptiles import MapTiles
 from geo.demtiles import DemTiles
+from geo.demsources import getDemSource
 from geo.tracks import Tracks
 from export.booklet import BookletDialog
 
@@ -118,9 +120,68 @@ class MainWindow(QMainWindow):
 
   @Slot(object)
   def OnUpdateStatusBarLatLonZoom(self, zoom, latLon):
-    self.statusBarLat.setText(f'{latLon[0]:.5f}')
-    self.statusBarLon.setText(f'{latLon[1]:.5f}')
-    self.statusZoom.setText(f'(x{zoom})')
+    self.statusLatLon.setText(TEXT_STATUS_LATLON.format(*latLon))
+    viewport = self.mapView.viewport()
+    if ( self.mapView.scene().isSmallerThanDemTile()
+         and viewport.rect().contains(viewport.mapFromGlobal(QCursor.pos())) ):
+      # download the tile under the mouse if needed
+      ele = self.demTiles.getElevation(latLon)
+    else:
+      # too many tiles to download
+      ele = self.demTiles.getLoadedElevation(latLon)
+    self.statusEle.setText(TEXT_STATUS_ELEVATION.format(ele)
+                           if ele != MIN_ELEVATION
+                           else TEXT_STATUS_NO_ELEVATION)
+    self.statusZoom.setText(TEXT_STATUS_ZOOM.format(zoom))
+
+  def getStatusMessage(self):
+    '''
+    message about the downloads, the first one that applies
+    return (text, isError, needLogin)
+    '''
+    nbElevations = getNbDownloads(self.demTiles.tiles)
+    nbMaps = getNbDownloads(self.mapTiles.tiles)
+    wasDownloading = self.isDownloading
+    self.isDownloading = nbElevations + nbMaps > 0
+    # ignore the short downloads and the tiles read from the cache
+    if self.isDownloading and wasDownloading:
+      texts = []
+      if nbElevations:
+        texts.append(TEXT_STATUS_DOWNLOADING_ELEVATIONS.format(nbElevations))
+      if nbMaps:
+        texts.append(TEXT_STATUS_DOWNLOADING_MAPS.format(nbMaps))
+      return TEXT_STATUS_DOWNLOADING.format(', '.join(texts)), False, False
+
+    # only the tiles that are needed now
+    demTileIDs = self.tracks.getMissingDemTiles()
+    if demTileIDs and getDemSource().needsAuth:
+      if self.demTiles.getAuth()[0] is None:
+        return TEXT_STATUS_NO_LOGIN, True, True
+      if self.demTiles.authFailed:
+        return TEXT_STATUS_BAD_LOGIN, True, True
+    demErrors = self.demTiles.failures.getErrors(demTileIDs)
+    errors = demErrors | self.mapTiles.failures.getErrors(
+      self.mapView.scene().visibleTileRect)
+    if 408 in errors:
+      return TEXT_STATUS_UNREACHABLE, True, False
+    if demErrors & {403, 404}:
+      return TEXT_STATUS_NO_DATA, True, False
+    if errors:
+      return TEXT_STATUS_MISSING, True, False
+    return '', False, False
+
+  @Slot()
+  def updateStatusMessage(self):
+    text, isError, needLogin = self.getStatusMessage()
+    if text != self.statusMessage.text():
+      self.statusMessage.setText(text)
+      self.statusMessage.setStyleSheet(
+        f"color: {STATUS_ERROR_COLOR};" if isError else "")
+      self.statusMessage.setClickable(needLogin)
+    self.statusMapSource.setText(TEXT_STATUS_MAP_SOURCE.format(
+      MAP_SOURCES[self.getConfigValue('mapSource')]['name']))
+    self.statusDemSource.setText(TEXT_STATUS_DEM_SOURCE.format(
+      DEM_SOURCES[self.getConfigValue('demSource')]['label']))
 
   @Slot()
   def onActionNew(self):
@@ -329,6 +390,7 @@ class MainWindow(QMainWindow):
   def onNewDemTile(self, tileID, errorStatus):
     if errorStatus is None:
       self.tracks.updateElevationWithNewDemTile(tileID)
+      self.mapView.updateStatusBar()
       if self.currentMarker:
         self.profileView.updateProfile(self.currentMarker)
     elif errorStatus == 499: # download aborted
@@ -553,13 +615,42 @@ class MainWindow(QMainWindow):
     # status bar
     self.mapView.updateStatusBarLatLonZoom.connect(
       self.OnUpdateStatusBarLatLonZoom)
+    # the map can move under the mouse
+    self.mapView.scene().sceneRectChanged.connect(
+      lambda: self.mapView.updateStatusBar())
     self.statusBar().setLayoutDirection(Qt.LeftToRight)
-    self.statusBarLat = QLabel()
-    self.statusBar().addPermanentWidget(self.statusBarLat, 0)
-    self.statusBarLon = QLabel()
-    self.statusBar().addPermanentWidget(self.statusBarLon, 0)
+    self.statusLatLon = QLabel()
+    self.statusLatLon.setToolTip(TEXT_STATUS_LATLON_TIP)
+    self.statusEle = QLabel()
+    self.statusEle.setToolTip(TEXT_STATUS_ELEVATION_TIP)
     self.statusZoom = QLabel()
-    self.statusBar().addPermanentWidget(self.statusZoom, 0)
+    self.statusZoom.setToolTip(TEXT_STATUS_ZOOM_TIP)
+    for label, longestText in (
+        (self.statusLatLon, TEXT_STATUS_LATLON.format(-88.88888, -188.88888)),
+        (self.statusEle, TEXT_STATUS_ELEVATION.format(8888)),
+        (self.statusZoom, TEXT_STATUS_ZOOM.format(88)) ):
+      # constant width, to avoid moving the next labels
+      label.setMinimumWidth(
+        label.fontMetrics().horizontalAdvance(longestText) + 10)
+      self.statusBar().addWidget(label)
+    self.statusMessage = ClickableLabel()
+    self.statusMessage.setClickable(False)
+    self.statusMapSource = ClickableLabel()
+    self.statusMapSource.setToolTip(TEXT_STATUS_MAP_SOURCE_TIP)
+    self.statusDemSource = ClickableLabel()
+    self.statusDemSource.setToolTip(TEXT_STATUS_DEM_SOURCE_TIP)
+    for label, page in ( (self.statusMessage, 'Elevation'),
+                         (self.statusMapSource, 'Map'),
+                         (self.statusDemSource, 'Elevation') ):
+      label.setContentsMargins(10, 0, 10, 0)
+      label.clicked.connect(lambda page=page: self.editSettings(page))
+      self.statusBar().addPermanentWidget(label)
+    self.isDownloading = False
+    self.updateStatusMessage()
+    # the tiles change of state in many places: check them regularly
+    self.statusTimer = QTimer(self)
+    self.statusTimer.timeout.connect(self.updateStatusMessage)
+    self.statusTimer.start(STATUS_REFRESH)
 
     # connect signals
     self.itemSelect.connect(self.onSelectItem)
@@ -817,6 +908,7 @@ class MainWindow(QMainWindow):
         # new source or credentials -> restart the downloads
         self.demTiles.onAuthChanged()
         self.tracks.requestMissingElevations()
+        self.mapView.updateStatusBar()
       if self.getConfigValue('flatSpeed') != flatSpeed:
         # flat speed has changed -> update the times and the profile
         self.profileView.setFlatSpeed(self.getConfigValue('flatSpeed'))
