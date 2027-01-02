@@ -440,6 +440,7 @@ class MainWindow(QMainWindow):
     if name != self.tracks.getName(trackID):
       self.changeMade = True
       self.tracks.renameTrack(trackID, name)
+      self.treeView.renameItem(trackID, name)
 
   @Slot()
   def onTrackSelected(self, trackID):
@@ -489,7 +490,7 @@ class MainWindow(QMainWindow):
       selectMarker = self.tracks.joinTracks(marker1, marker2)
       self.treeView.removeItem(marker2.trackID)
       if wasPoint:
-        self.treeView.fromPointToTrack(marker1.trackID)
+        self.treeView.changeParent(marker1.trackID)
       self.tracks.reorderTracks(self.treeView.getItemValueList())
       self.onSelectItem(selectMarker)
 

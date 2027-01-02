@@ -127,6 +127,15 @@ class TreeView(QTreeView):
         self.onItemSelected)
     self.scrollTo(idx, hint=QTreeView.PositionAtCenter)
 
+  def renameItem(self, trackID, name):
+    item = self.findItemByUserRole(trackID)
+    if item is None or item.text() == name:
+      return
+    # the main window already knows the new name
+    self.model().itemChanged.disconnect(self.onItemChanged)
+    item.setText(name)
+    self.model().itemChanged.connect(self.onItemChanged)
+
   def unselectItems(self):
     self.clearSelection()
 

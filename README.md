@@ -65,6 +65,7 @@ At first launch, HikeCraft opens an example with several tracks and points, so y
 |---|---|
 | Move the map | Drag it, or use the arrow keys (<kbd>Ctrl</kbd> + arrows for larger steps) |
 | Zoom | Mouse wheel, or <kbd>+</kbd> / <kbd>-</kbd> |
+| Show the name of a point or track | Hold the mouse over it |
 | Go to coordinates | <kbd>Ctrl</kbd>+<kbd>G</kbd> |
 | Copy the coordinates of the map center | <kbd>Ctrl</kbd>+<kbd>C</kbd> |
 | Reload missing map tiles and elevations | <kbd>F5</kbd> |
@@ -80,6 +81,7 @@ At first launch, HikeCraft opens an example with several tracks and points, so y
 | Remove the selected point | <kbd>Delete</kbd> |
 | Split a track | Right-click a point of the track > **Split track** |
 | Reverse a track | Right-click the track > **Invert track** |
+| Rename a track or a single point | Right-click it > **Rename track** or **Rename point** |
 | Delete a track | Right-click the track > **Delete track** |
 
 ### Track and point sidebar

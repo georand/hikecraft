@@ -1,4 +1,5 @@
 from math import pow as math_pow, log as math_log
+from html import escape as html_escape
 
 from PySide6.QtWidgets import (QApplication, QGraphicsView, QGraphicsScene,
                                QGraphicsRectItem, QMenu,  )
@@ -7,13 +8,14 @@ from PySide6.QtGui import QPainter, QAction, QCursor
 from PySide6.QtCore import Qt
 
 from PySide6.QtWidgets import (QApplication, QGraphicsScene,
-                               QGraphicsView, QLabel)
+                               QGraphicsView, QLabel, QToolTip)
 from PySide6.QtGui import QPen, QBrush, QColor, QTransform
-from PySide6.QtCore import (Qt, QPoint, QPointF, QLineF, QTimer)
+from PySide6.QtCore import (Qt, QEvent, QPoint, QPointF, QLineF, QTimer)
 
 from utils import common
 from settings import *
 from gui.mapscene import MapScene
+from gui.dialogs import RenameDialog
 from gui.mapitems import (MarkerBase, Marker, MarkerStart, MarkerEnd,
                           Line, ExtendingLine)
 from geo.geotools import latLonBoxToZoom, getMapScale
@@ -138,6 +140,29 @@ class MapView(QGraphicsView):
     self.scene().resizeRect(event.size())
     self.updateScaleLegend()
     self.updateAttribution()
+
+  def viewportEvent(self, event):
+    if event.type() == QEvent.ToolTip:
+      self.displayItemName(event)
+      return True
+    return super().viewportEvent(event)
+
+  def displayItemName(self, event):
+    # display the name of the point or track under the mouse
+    item = None
+    if not self.extendingLine:
+      item = self.getNearbyItem('MarkerBase') or self.getNearbyItem('Line')
+    name = self.mainWindow.tracks.getItemName(item) if item else None
+    if not name:
+      QToolTip.hideText()
+      return
+    # hide the name when the mouse leaves this area
+    size = self.mainWindow.getConfigValue('markerWidth') + 4
+    area = QRect(0, 0, size, size)
+    area.moveCenter(event.pos())
+    # one line, and no interpretation of the HTML tags
+    text = f"<p style='white-space:pre'>{html_escape(name)}</p>"
+    QToolTip.showText(event.globalPos(), text, self.viewport(), area)
 
   def mousePressEvent(self, event):
     marker = self.getNearbyItem('MarkerBase')
@@ -274,6 +299,15 @@ class MapView(QGraphicsView):
     if item:
       self.mainWindow.trackSplit.emit(item)
 
+  def onRenameTrack(self):
+    item = self.contextMenuItem
+    if item:
+      tracks = self.mainWindow.tracks
+      title = "Rename point" if tracks.isPoint(item.trackID) else "Rename track"
+      dlg = RenameDialog(title, tracks.getName(item.trackID), parent=self)
+      if dlg.exec() and dlg.getName():
+        self.mainWindow.trackRename.emit(item.trackID, dlg.getName())
+
   def onDeleteTrack(self):
     if self.contextMenuItem:
       item = self.contextMenuItem
@@ -323,6 +357,11 @@ class MapView(QGraphicsView):
 
     contextMenu = QMenu(self)
 
+    if self.contextMenuItem:
+      isPoint = self.mainWindow.tracks.isPoint(self.contextMenuItem.trackID)
+      self.actionRename.setText("Re&name point" if isPoint
+                                else "Re&name track")
+
     if marker:
       contextMenu.addAction(self.actionExtend)
       self.actionExtend.setEnabled(not isinstance(marker, Marker))
@@ -332,12 +371,14 @@ class MapView(QGraphicsView):
       contextMenu.addAction(self.actionInvert)
       contextMenu.addAction(self.actionSplit)
       self.actionSplit.setEnabled(isinstance(marker, Marker))
+      contextMenu.addAction(self.actionRename)
       contextMenu.addAction(self.actionDelete)
     elif line:
       contextMenu.addAction(self.actionInsert)
       contextMenu.addSeparator()
       contextMenu.addAction(self.actionInvert)
       contextMenu.addAction(self.actionSplit)
+      contextMenu.addAction(self.actionRename)
       contextMenu.addAction(self.actionDelete)
     else:
       contextMenu.addAction(self.actionZoomIn)
@@ -370,6 +411,8 @@ class MapView(QGraphicsView):
     self.actionInvert.triggered.connect(self.onInvertTrack)
     self.actionSplit = QAction("&Split track", self)
     self.actionSplit.triggered.connect(self.onSplitTrack)
+    self.actionRename = QAction("Re&name track", self)
+    self.actionRename.triggered.connect(self.onRenameTrack)
     self.actionDelete = QAction("&Delete track", self)
     self.actionDelete.triggered.connect(self.onDeleteTrack)
 

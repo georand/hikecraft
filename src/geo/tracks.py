@@ -168,6 +168,8 @@ class Tracks():
       # update first and last marker
       self.changeMarkerType(markers[-1], 'end')
       self.changeMarkerType(markers[0], 'start')
+      if len(markers) == 1:
+        markers[0].name = '' # a single point uses the name of the track
       return(markers[idx])
     else:
       # no more marker -> remove track
@@ -229,6 +231,7 @@ class Tracks():
     for m in l:
       mCenter = m.sceneBoundingRect().center()
       newMarker = self.addMarker(newTrackID, mCenter)
+      newMarker.name = m.name
       if prevMarker:
         newMarker.dist = getDistance(newMarker.latLon, prevMarker.latLon)
         deltaEle = getDeltaElevation(newMarker, prevMarker)
@@ -267,6 +270,7 @@ class Tracks():
     for m in l:
       mCenter = m.sceneBoundingRect().center()
       marker = self.addMarker(marker1.trackID, mCenter, insert)
+      marker.name = m.name
       marker.select(False)
 
     # remove track2
@@ -454,6 +458,7 @@ class Tracks():
         pos = self.scene.getXYFromLatLon([w['lat'], w['lon']])
         marker = self.addMarker(trackID, pos)
         marker.setData(w)
+        marker.name = '' # a single point uses the name of the track
         trackIDs.append(trackID)
         self.selectTrack(trackID,False)
     if gpxTracks:
@@ -556,6 +561,13 @@ class Tracks():
       return self.tracks[trackID]['name']
     else:
       return None
+
+  def getItemName(self, item):
+    # name of a marker or a line: the own name of a track point if it has one,
+    # or else the name of the track (or of the single point)
+    if isinstance(item, MarkerBase) and item.name:
+      return item.name
+    return self.getName(item.trackID)
 
   def getNbTrackPoints(self, trackID):
     if trackID in self.tracks.keys():

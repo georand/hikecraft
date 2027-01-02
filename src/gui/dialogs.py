@@ -199,6 +199,21 @@ class GotoDialog(BaseDialog):
       latitude, longitude = None, None
     return latitude, longitude
 
+class RenameDialog(BaseDialog):
+  def __init__(self, title, name, parent=None):
+    super().__init__(TEXT_RENAME, ["Cancel", "Ok"], parent=parent)
+
+    self.name = QLineEdit(name)
+    self.name.setMinimumWidth(300)
+    self.name.selectAll()
+    self.layout.insertWidget(1, self.name)
+    self.name.setFocus()
+
+    self.setWindowTitle(title)
+
+  def getName(self):
+    return self.name.text().strip()
+
 ######################################################################
 
 class Settings(QDialog):

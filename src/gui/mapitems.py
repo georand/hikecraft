@@ -99,6 +99,7 @@ class MarkerBase():
   def copyData(self, marker):
     self.trackID = marker.trackID
     self.latLon = marker.latLon
+    self.name = marker.name
     self.ele = marker.ele
     self.time = marker.time
     self.dist = marker.dist

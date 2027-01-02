@@ -131,6 +131,7 @@ TEXT_ABOUT = f"""<center><p><b>     {APP_NAME} {APP_VER}     </b></p><p>  source
 """
 TEXT_JOIN_TRACK = "Join the two tracks?"
 TEXT_DELETE_TRACK = "Delete track?"
+TEXT_RENAME = "Enter the new name"
 TEXT_BAD_CONFIG = r'Bad configuration file.<BR>no entry for "{}"'
 TEXT_GOTO = "Enter the longitude, latitude coordinates<BR>in WGS84 decimal degree (ex: 48.85, 2.34)"
 TEXT_BAD_FILE = '"{}"<BR>is not a valid GPX file.'
