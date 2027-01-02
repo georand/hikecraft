@@ -268,7 +268,10 @@ class ProfileView(QWidget):
     
     g1Layout.addWidget(TextLabel("Flat speed (km/h):", fixedSize=True), 4, 0)
     self.flatSpeed = QDoubleSpinBox()
-    self.flatSpeed.setButtonSymbols(QDoubleSpinBox.NoButtons)
+    # the arrows show that, unlike the other values, this one is editable
+    self.flatSpeed.setButtonSymbols(QDoubleSpinBox.UpDownArrows)
+    self.flatSpeed.setToolTip("Your walking speed on flat ground.\n"
+                              "Change it to update the times of all the tracks")
     self.flatSpeed.setRange(1.0, 40.0)
     self.flatSpeed.setSingleStep(0.1)
     self.flatSpeed.setDecimals(1)

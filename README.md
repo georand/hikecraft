@@ -106,7 +106,7 @@ The panel below the map describes the selected track:
 
 Click the profile to select the nearest point and show it on the map. The <kbd>←</kbd> and <kbd>→</kbd> keys then move from one point to the next.
 
-To match your pace, change **Flat speed** on the left and press <kbd>Enter</kbd>. The times of all the tracks are recalculated.
+To match your pace, change **Flat speed** on the left: use its arrows, or type a value and press <kbd>Enter</kbd>. The times of all the tracks are recalculated.
 
 ### PDF booklet
 
