@@ -179,6 +179,13 @@ class DemTiles(QObject):
         self.tileAccess.remove(tileID)
         del self.tiles[tileID]
 
+  def getAttribution(self):
+    return getDemSource().settings['attribution']
+
+  def getNotice(self):
+    # complete credits, for the exported documents
+    return getDemSource().settings['notice']
+
   def getAuth(self):
     return getDemSource().getAuth()
 

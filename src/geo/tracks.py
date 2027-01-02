@@ -6,11 +6,13 @@
  date: 2026
 """
 
-from PySide6.QtWidgets import QGraphicsItem
-from PySide6.QtCore import Qt, Signal, QObject, QRectF, QLineF, QPointF
-
+from itertools import accumulate
 from math import floor as math_floor
 from typing import Literal
+
+import numpy as np
+from PySide6.QtWidgets import QGraphicsItem
+from PySide6.QtCore import Qt, Signal, QObject, QRectF, QLineF, QPointF
 
 from utils import common
 from settings import *
@@ -25,6 +27,21 @@ def getDeltaElevation(marker, prevMarker):
   if MIN_ELEVATION in (marker.ele, prevMarker.ele):
     return 0
   return marker.ele - prevMarker.ele
+
+def getEstimatedElevations(markers):
+  '''
+  return the elevation of each marker, the unknown ones are estimated from the
+  closest known ones, in proportion to the distance
+  The markers are not modified: their elevation is still to be downloaded
+  '''
+  known = [i for i, m in enumerate(markers) if m.ele != MIN_ELEVATION]
+  if not known or len(known) == len(markers):
+    return [m.ele for m in markers]
+  distances = list(accumulate((m.dist for m in markers[1:]), initial=0))
+  estimates = np.interp(distances, [distances[i] for i in known],
+                        [markers[i].ele for i in known])
+  return [m.ele if m.ele != MIN_ELEVATION else float(e)
+          for m, e in zip(markers, estimates)]
 
 class Tracks():
   def __init__(self):
@@ -393,22 +410,21 @@ class Tracks():
     data['markerTime'] = 0
     data['totalAscent'] = 0
     data['totalDescent'] =  0
-    data['minEle'] = min(m.ele for m in track['markers'])
+    # all equal to MIN_ELEVATION if no elevation is known
+    elevations = getEstimatedElevations(track['markers'])
+    data['elevations'] = elevations
+    data['minEle'] = min(elevations)
     data['minEle'] = max(data['minEle'], MIN_ELEVATION)
-    data['maxEle'] = max(m.ele for m in track['markers'])
+    data['maxEle'] = max(elevations)
     data['maxEle'] = min(data['maxEle'], MAX_ELEVATION)
     data['minLat'] = min(m.latLon[0] for m in track['markers'])
     data['maxLat'] = max(m.latLon[0] for m in track['markers'])
     data['minLon'] = min(m.latLon[1] for m in track['markers'])
     data['maxLon'] = max(m.latLon[1] for m in track['markers'])
-    if track['markers'][0].ele != MIN_ELEVATION:
-      e0 = track['markers'][0].ele
-    else:
-      e0 = 0
-    for m in track['markers'][1:]:
+    e0 = elevations[0]
+    for m, e1 in zip(track['markers'][1:], elevations[1:]):
       data['totalDistance'] += m.dist
       data['totalTime'] += m.time
-      e1 = m.ele if  m.ele != MIN_ELEVATION else 0
       data['totalAscent'] += e1 - e0 if e1 > e0 else 0
       data['totalDescent'] += e0 - e1  if e1 < e0 else 0
       e0 = e1

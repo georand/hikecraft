@@ -75,6 +75,13 @@ DEM_SOURCES = {
     'name': "Copernicus", # prefix of the files in the cache
     'label': "Copernicus GLO-30",
     'description': "No account needed.",
+    'attribution': "Elevation data: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 "
+                   "and © Airbus Defence and Space GmbH 2014-2018",
+    # wording required by the license, for the exported documents
+    'notice': "Elevation data: produced using Copernicus WorldDEM-30 "
+              "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH "
+              "2014-2018 provided under COPERNICUS by the European Union "
+              "and ESA; all rights reserved",
     # {}: tile name, e.g. N45_00_E006_00
     'url': r'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{}_DEM/Copernicus_DSM_COG_10_{}_DEM.tif',
     'fileName': r'{}_{}.tif',
@@ -84,6 +91,8 @@ DEM_SOURCES = {
     'name': "EarthData",
     'label': "NASA Earthdata SRTM",
     'description': "Requires a free NASA Earthdata account.",
+    'attribution': "Elevation data: NASA Earthdata (SRTM)",
+    'notice': "Elevation data: NASA Earthdata (SRTM)",
     'url': r'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/{}.SRTMGL1.hgt/{}.SRTMGL1.hgt.zip',
     'fileName': r'{}_{}.SRTMGL1.hgt.zip',
     'registerUrl': "https://urs.earthdata.nasa.gov/users/new",

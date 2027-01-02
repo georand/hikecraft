@@ -808,6 +808,7 @@ class MainWindow(QMainWindow):
       if self.getConfigValue('demSource') != demSource:
         # dem source has changed -> flush
         self.demTiles.flushTiles(True)
+        self.mapView.updateAttribution()
       if ( self.getConfigValue('demSource') != demSource
            or self.demTiles.getAuth() != demAuth ):
         # new source or credentials -> restart the downloads

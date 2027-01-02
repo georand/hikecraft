@@ -344,17 +344,19 @@ class Booklet(QObject):
     self.paintFrame(bbox)
 
   def paintAttribution(self, bbox):
-    # map source credits in the bottom left corner
-    text = self.mapTiles.getAttribution()
+    # map and elevation credits in the bottom left corner
+    text = self.mapTiles.getAttribution() + '\n' + self.demTiles.getNotice()
+    flags = Qt.AlignLeft | Qt.AlignVCenter | Qt.TextWordWrap
     font = QFont()
     font.setPointSize(7)
     self.painter.setFont(font)
-    rect = self.painter.fontMetrics().boundingRect(text)
+    rect = self.painter.fontMetrics().boundingRect(
+      QRect(0, 0, bbox.width() - 16, bbox.height()), flags, text)
     rect = QRect(0, 0, rect.width() + 12, rect.height() + 6)
     rect.moveBottomLeft(QPoint(bbox.left() + 2, bbox.bottom() - 2))
     self.painter.fillRect(rect, QColor(255, 255, 255, 180))
     self.painter.setPen(QColor(0, 0, 0))
-    self.painter.drawText(rect, Qt.AlignCenter, text)
+    self.painter.drawText(rect.adjusted(6, 3, -6, -3), flags, text)
     self.painter.setFont(self.font)
 
   def paintTitle(self, data, bbox):

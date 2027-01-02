@@ -518,9 +518,11 @@ class MapView(QGraphicsView):
 
   def updateAttribution(self):
     '''
-    display the map source credits in the bottom left corner
+    display the map and elevation credits in the bottom left corner
     '''
-    self.attributionLabel.setText(self.mainWindow.mapTiles.getAttribution())
+    self.attributionLabel.setText(
+      self.mainWindow.mapTiles.getAttribution() + '\n'
+      + self.mainWindow.demTiles.getAttribution())
     self.attributionLabel.adjustSize()
     self.attributionLabel.move(
       5, self.rect().height() - self.attributionLabel.height() - 5)

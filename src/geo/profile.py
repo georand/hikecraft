@@ -28,6 +28,9 @@ def computeTextSize(font, text='', nbChars=1):
   height *= 1.5
   return width, height
 
+def formatElevation(elevation):
+  return f" {elevation:.0f}m" if elevation != MIN_ELEVATION else " -"
+
 def triangle(x, y, height):
   s1 = height
   s2 = (2 * s1) / (3 ** 0.5)
@@ -47,6 +50,7 @@ def computeCurve(markers, data, width, height,
   'timeMarkers':[],
   'markerCenter':None}
 
+  elevations = data['elevations']
   diffEle = data['maxEle'] - data['minEle']
   totalDist = data['totalDistance']
   totalTime = data['totalTime']
@@ -68,14 +72,14 @@ def computeCurve(markers, data, width, height,
 
     d0 = 0
     t0 = 0
-    p0 =  QPoint(margin,(data['maxEle'] - markers[0].ele) * hDStep + margin)
+    p0 =  QPoint(margin,(data['maxEle'] - elevations[0]) * hDStep + margin)
     m0 = markers[0]
-    for m in markers:
+    for m, ele in zip(markers, elevations):
       dist += m.dist
       time += m.time
       # polygone points
       p1 = QPoint(dist * wDStep + margin,
-                  (data['maxEle'] - m.ele) * hDStep + margin)
+                  (data['maxEle'] - ele) * hDStep + margin)
       curve['polygon'].append(p1)
       # distance lines
       d1 = int(dist / distGrad)
@@ -169,12 +173,12 @@ class Profile():
         painter.drawText(pos, s)
 
     # elevation
-    s = f" {data['maxEle']}m"
+    s = formatElevation(data['maxEle'])
     w, h = computeTextSize(self.font, s)
     pos = QPoint(bbox.left(), bbox.top() + self.textDim[1] + h)
     painter.setPen(QPen(QColor(colors[1]), 1))
     painter.drawText(pos, s)
-    s = f" {data['minEle']}m"
+    s = formatElevation(data['minEle'])
     w, h = computeTextSize(self.font, s)
     pos = QPoint(bbox.left(), bbox.bottom() - self.textDim[1])
     painter.setPen(QPen(QColor(colors[1]), 1))
